@@ -1,0 +1,158 @@
+/* Two cards of personal skills: the person's own under the sheet and the administrator's queue under the
+   roles. The edge of the card is the edge of a sheet row, so the words of both start on one line. */
+.personal {
+  --edge: 1rem;
+  margin-top: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.personal :is(fieldset, legend) {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.personal :is(.personal-head, .personal-edit, .personal-offer) {
+  padding: 0.75rem var(--edge);
+}
+.personal-refusal {
+  padding: 0 var(--edge) 0.75rem;
+}
+
+/* One line between the neighbors of a card, whatever they are. */
+.personal .personal-list > * + *,
+.personal > * + .personal-offer {
+  border-top: 1px solid var(--line);
+}
+
+/* Words on the left, buttons after them; on a narrow screen the buttons go under the words. */
+.personal-head,
+.personal-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.personal-head > :first-child,
+.personal-name {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.personal .btn {
+  max-width: 100%;
+  padding-block: 0.25rem;
+  white-space: normal;
+}
+
+/* An own skill is a row of the sheet, only the line between the rows is the one of this card. */
+.personal .row {
+  border-bottom: 0;
+}
+.personal-marks {
+  display: contents;
+}
+.personal-marks [aria-pressed="true"] {
+  &.v0 {
+    background: var(--soft);
+  }
+  &.v1 {
+    background: var(--s2);
+  }
+  &.v2 {
+    background: var(--half);
+    color: var(--card);
+  }
+  &.v3 {
+    background: var(--press);
+    color: var(--card);
+  }
+}
+.personal-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+}
+.personal-links .link {
+  min-height: 1.75rem;
+  font-size: 0.875rem;
+}
+
+/* The forms. The row of the marks goes back out to the edges of the card, into the columns of the sheet. */
+.personal-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.personal-edit > .row {
+  margin-inline: calc(-1 * var(--edge));
+}
+.personal .personal-offer .personal-edit {
+  padding: 0.75rem 0 0;
+}
+.personal-told:empty {
+  display: none;
+}
+.personal-edit .personal-refusal {
+  padding: 0;
+}
+.personal-offer .personal-refusal {
+  padding: 0.5rem 0 0;
+}
+.personal-edit :is(input[type="text"], select) {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.375rem;
+  border: 1px solid var(--field);
+  border-radius: 0.5rem;
+  background: var(--card);
+  font: inherit;
+}
+/* The choice wears the clothes of a button; here it is a field among the fields. */
+.personal .personal-edit select {
+  max-width: 28rem;
+  text-align: start;
+}
+.personal-roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 1rem;
+}
+.personal-role {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.personal-role input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--pri);
+}
+.personal-need {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+.personal-need .rl-marks {
+  margin: 0;
+}
+
+@container page (max-width: 62rem) {
+  .personal-roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container page (max-width: 47.5rem) {
+  .personal {
+    --edge: 0.75rem;
+  }
+  .personal-roles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .personal-links .link {
+    min-height: max(2.75rem, 44px);
+  }
+}

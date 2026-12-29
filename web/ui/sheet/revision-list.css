@@ -1,0 +1,84 @@
+.rev-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+}
+/* Inside a card, flex gap is the only space between blocks: nothing needs a margin of its own. */
+.rev-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+}
+/* Long words and long links wrap: no child ever stands wider than the card, no side scroll. */
+.rev-list * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+/* The native marker of details stays: only the line of time and author is laid out here. */
+.rev-item > details > summary {
+  display: list-item;
+  min-height: max(2.75rem, 44px);
+  padding: 0.75rem;
+  cursor: pointer;
+}
+.rev-item > details > summary:focus-visible {
+  outline: 2px solid var(--pri);
+}
+.rev-list ul {
+  grid-template-columns: minmax(0, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.rev-item .btn {
+  min-height: 44px;
+}
+.rev-item > .btn {
+  margin: 0 0.75rem 0.75rem;
+  align-self: flex-start;
+}
+/* Both boxed blocks take their ground from the list, the preview a shade deeper than the card. */
+.rev-delta,
+.rev-preview {
+  margin-inline: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--soft);
+}
+/* Keep differences visible above the question and notices above their close button. */
+.rev-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  background: var(--bg);
+}
+.rev-preview .rev-delta {
+  margin-inline: 0;
+}
+.rev-note {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--track);
+  white-space: pre-wrap;
+}
+
+.history-panel {
+  margin-block: 1rem;
+  padding: 0 1rem 1rem;
+  scroll-margin-top: 8rem;
+}
+.history-panel > summary {
+  cursor: pointer;
+  padding-top: 1rem;
+  min-height: 44px;
+  font-weight: 600;
+}
+.history-panel[open] > summary {
+  margin-bottom: 1rem;
+}

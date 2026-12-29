@@ -1,0 +1,99 @@
+/* A sheet that has gone: the mark in place of the buttons, and the line above the rows. */
+.sent-mark {
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.3rem;
+  background: var(--off);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* A sent mark keeps the tone its button had, so a strong topic is seen without reading. */
+.sent-mark:is(.v0, .v1, .v2, .v3) {
+  min-width: 11rem;
+  text-align: center;
+}
+.sent-mark.v0 {
+  background: var(--soft);
+}
+.sent-mark.v1 {
+  background: var(--s2);
+}
+.sent-mark.v2 {
+  background: var(--half);
+  color: var(--card);
+}
+.sent-mark.v3 {
+  background: var(--press);
+  color: var(--card);
+}
+
+/* The line above a sent sheet: what has gone on the left, the way to change it on the right. */
+.sent-line {
+  margin: 0.5rem 0 1rem;
+  padding: 0.875rem 1.25rem;
+}
+.sent-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+.sent-words {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.sent-h {
+  margin: 0 0 0.125rem;
+}
+.sent-words > .sub {
+  margin: 0;
+}
+
+/* The earlier sends: one line; the open list floats over the page, so nothing under it moves,
+   and a long one scrolls inside itself. In the bar at the bottom it opens upwards. */
+.past-sends {
+  position: relative;
+  flex: 1 1 100%;
+  color: var(--mute);
+}
+.past-sends summary {
+  display: list-item;
+  width: fit-content;
+  padding-block: 0.25rem;
+  cursor: pointer;
+}
+.past-sends ul {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: 100%;
+  max-height: 14rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  overflow-y: auto;
+  list-style: none;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.75rem 2rem rgb(20 30 40 / 0.25);
+}
+.past-sends li {
+  padding-block: 0.25rem;
+}
+.past-sends .amount {
+  white-space: nowrap;
+}
+.sfoot .past-sends ul {
+  top: auto;
+  bottom: 100%;
+}
+
+@container page (max-width: 47.5rem) {
+  /* The mark is as wide as its words: the name beside or above it needs the room more. */
+  .sent-mark:is(.v0, .v1, .v2, .v3) {
+    min-width: 0;
+  }
+}

@@ -1,0 +1,53 @@
+/* «Моя команда»: the list of people the tech lead checks in the open period. */
+
+/* Every row draws the same columns on the same widths, so they stand under each other whichever
+   name is long: the name and the job title give way inside their own width instead of pushing the
+   state to the right by an uneven step. The state and the chevron keep their room on the right. */
+.li.grp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 13rem auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The state keeps to its column; a long date may break inside it rather than push the columns. */
+.grp-mark {
+  overflow-wrap: anywhere;
+}
+
+.grp-wait {
+  color: var(--warn, #9a6b00);
+  font-weight: 600;
+}
+
+.grp-open {
+  opacity: 0.5;
+}
+
+/* A phone gives the name a line of its own, so its words are never cut. */
+@container page (max-width: 47.5rem) {
+  .li.grp-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* The name, the job title and the state stand one under another; the chevron keeps the right. */
+  .grp-row > .person,
+  .grp-row > .sub,
+  .grp-row > .grp-mark {
+    grid-column: 1;
+  }
+
+  .grp-row > .sub:empty {
+    display: none;
+  }
+
+  .li.grp-row {
+    column-gap: 0.5rem;
+  }
+
+  .grp-row > .grp-open {
+    grid-area: 1 / 2 / span 3;
+  }
+}

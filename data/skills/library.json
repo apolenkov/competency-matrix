@@ -1,0 +1,26 @@
+[
+  {
+    "id": "demo-01",
+    "block": "Library",
+    "name": "Find a book on the shelf",
+    "weights": [250, 500, 200, 500, 250, 200, 500],
+    "sourceBlock": "Library",
+    "sourceName": "Find a book on the shelf"
+  },
+  {
+    "id": "demo-02",
+    "block": "Library",
+    "name": "Borrow a book at the desk",
+    "weights": [500, 250, 400, 500, 500, 400, 250],
+    "sourceBlock": "Library",
+    "sourceName": "Borrow a book at the desk"
+  },
+  {
+    "id": "demo-03",
+    "block": "Library",
+    "name": "Return a book on time",
+    "weights": [250, 250, 400, 0, 250, 400, 250],
+    "sourceBlock": "Library",
+    "sourceName": ""
+  }
+]

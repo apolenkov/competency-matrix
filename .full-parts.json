@@ -1,0 +1,8 @@
+{
+  "whole": "env E2E_PORT=3526 pnpm check:full",
+  "parts": {
+    "code": "pnpm check",
+    "browser-1": "env E2E_PORT=3526 pnpm test:web --shard=1/2",
+    "browser-2": "env E2E_PORT=3526 pnpm test:web --shard=2/2"
+  }
+}

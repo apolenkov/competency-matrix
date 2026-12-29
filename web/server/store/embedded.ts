@@ -1,0 +1,77 @@
+import { createHash } from "node:crypto";
+// PostgreSQL inside the process: development, tests and the training mode on one computer.
+import { mkdir, readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+
+import { PGlite } from "@electric-sql/pglite";
+
+/**
+Without a folder the database lives in memory.
+*/
+export async function openEmbedded(folder?: string): Promise<PGlite> {
+  if (folder === undefined) return PGlite.create();
+  await mkdir(path.dirname(folder), { recursive: true });
+  return PGlite.create(folder);
+}
+
+async function migrations(folder: string) {
+  const entries = await readdir(folder, { withFileTypes: true });
+  const files = entries
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => name)
+    .toSorted((a, b) => a.localeCompare(b));
+  const changes = new Map<string, { sql: string; checksum: string }>();
+  for (const name of files) {
+    const sql = await readFile(path.join(folder, name, "migration.sql"), "utf8");
+    const checksum = createHash("sha256").update(sql).digest("hex");
+    changes.set(name, { sql, checksum });
+  }
+  return changes;
+}
+
+const HISTORY = 'SELECT "name", "checksum" FROM "embedded_migrations" ORDER BY "name"';
+interface Applied {
+  name: string;
+  checksum: string;
+}
+
+function isConsistent(
+  applied: Applied[],
+  changes: Awaited<ReturnType<typeof migrations>>,
+): boolean {
+  const names = changes.keys().toArray();
+  return applied.every(
+    ({ name, checksum }, index) =>
+      names[index] === name && changes.get(name)?.checksum === checksum,
+  );
+}
+
+export async function hasOnlyKnownMigrations(database: PGlite, folder: string): Promise<boolean> {
+  const changes = await migrations(folder);
+  try {
+    const { rows } = await database.query<Applied>(HISTORY);
+    return rows.length > 0 && isConsistent(rows, changes);
+  } catch {
+    return false;
+  }
+}
+
+// A transaction holds the journal lock through the schema change and its receipt.
+export async function applyMigrations(database: PGlite, folder: string): Promise<void> {
+  const changes = await migrations(folder);
+  await database.transaction(async (transaction) => {
+    await transaction.exec(
+      'CREATE TABLE IF NOT EXISTS "embedded_migrations" ("name" TEXT PRIMARY KEY, "checksum" TEXT NOT NULL)',
+    );
+    await transaction.exec('LOCK TABLE "embedded_migrations" IN EXCLUSIVE MODE');
+    const { rows } = await transaction.query<Applied>(HISTORY);
+    if (!isConsistent(rows, changes)) throw new Error("Migration history mismatch");
+    for (const [name, { sql, checksum }] of [...changes].slice(rows.length)) {
+      await transaction.exec(sql);
+      await transaction.query(
+        'INSERT INTO "embedded_migrations" ("name", "checksum") VALUES ($1, $2)',
+        [name, checksum],
+      );
+    }
+  });
+}

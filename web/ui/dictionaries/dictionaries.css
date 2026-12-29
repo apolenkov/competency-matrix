@@ -1,0 +1,174 @@
+/* «Справочники», after the prototype: five books one under another,
+ each line carrying its use note and the icons of order, edit and delete. */
+
+.dg-cols {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+  min-width: 0;
+}
+.dg-cols {
+  margin-bottom: 1rem;
+}
+.rl-wrap ~ .dg-cols {
+  margin-top: 1.25rem;
+}
+.dg {
+  padding: 1rem 1.25rem 0.5rem;
+}
+.dg h3 {
+  margin: 0 0 0.35rem;
+}
+@container page (min-width: 60rem) {
+  .dg-cols:not(.dg-one, .dg-wide) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* One book line: the name above its grey note, the icons after them. */
+.dg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.7rem;
+  min-height: max(2.75rem, 44px);
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--line);
+}
+.ask-place:first-of-type > .dg-row {
+  border-top: 0;
+}
+/* The icons of a line stay together: none of them falls to a line of its own. */
+.dg-acts {
+  display: flex;
+  flex: none;
+}
+.dg-acts > button {
+  flex: none;
+  width: 44px;
+  min-width: 44px;
+}
+.dg-txt {
+  flex: 1 1 9rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.dg-name {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+.dg-note {
+  min-width: 0;
+  color: var(--mute);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.dg-inside {
+  min-width: 0;
+  padding-bottom: 0.75rem;
+}
+/* Under the line of the topic: only the question about it shares its place. */
+.ask-place > .dg-inside {
+  grid-row: 2;
+}
+.dg-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  min-height: max(2.75rem, 44px);
+  margin-top: 0.25rem;
+  text-align: left;
+  white-space: normal;
+}
+.dg-arr {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: translateY(-0.125rem) rotate(45deg);
+}
+.dg-open[aria-expanded="true"] .dg-arr {
+  transform: translateY(0.125rem) rotate(225deg);
+}
+/* A topic speaks louder than its skills, and they stand apart on a ground of their own. */
+.dg-wide .ask-place:has(> .dg-inside) > .dg-row .dg-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.dg-skills {
+  margin-top: 0.6rem;
+  padding: 0.75rem 1rem 0.25rem;
+  border-left: 3px solid var(--pri);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: var(--soft);
+}
+.dg-skills h4 {
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.dg-skills .rl-tbulk {
+  padding-inline: 0;
+}
+.dg-skills .rl-sk {
+  padding-inline: 0;
+}
+
+/* The form of a line: its fields in one wrap, the buttons after them. */
+.dg-form {
+  display: grid;
+  gap: 0.6rem;
+  border-top: 1px solid var(--line);
+  padding: 0.7rem 0;
+}
+.dg-form-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.dg-form-fields label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.dg-form-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.dg-add {
+  padding: 0.35rem 0 0.2rem;
+}
+.dg-empty {
+  color: var(--mute);
+}
+.dg-ask {
+  color: var(--warn);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+/* Phone: the note and the actions of a line each take a line of their own. */
+@container page (max-width: 47.5rem) {
+  .dg-txt {
+    flex: 1 1 100%;
+  }
+  .dg-txt + * {
+    margin-left: auto;
+  }
+  .dg {
+    padding-inline: 1rem;
+  }
+  .dg-form-fields label {
+    flex: 1 1 100%;
+  }
+}

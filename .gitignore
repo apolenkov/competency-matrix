@@ -1,0 +1,21 @@
+node_modules/
+.artifacts/
+.worktrees/
+dist/
+.DS_Store
+.env*
+*.log
+
+# Книги и анкеты с оценками людей в репозиторий не кладём
+exports/
+*.xlsx
+*.xls
+*.csv
+~$*
+
+# Веб: сборка Next.js и клиент Prisma, его создаёт pnpm web:prepare
+web/.next/
+web/generated/
+web/next-env.d.ts
+*.tsbuildinfo
+web/deploy/.env

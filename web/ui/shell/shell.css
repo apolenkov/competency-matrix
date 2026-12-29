@@ -1,0 +1,289 @@
+/* The shared shell of screens, after the prototype: the head of a screen
+ with the way on the left and the one main button and the icons on the right, the icon
+ button of 44 px, the confirmation on the spot and the save bar along the bottom. */
+
+/* The head of a screen. */
+.hdr {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: max(2.75rem, 44px);
+  margin-bottom: 0.35rem;
+}
+/* The way stands clear of the band crumbs, which live in .crumbs above. */
+.hdr .crumb {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.cpart {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+/* Every step of the way is pressable from 44 px high. */
+.hdr .crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(2.75rem, 44px);
+  padding: 0 0.2rem;
+  border-radius: 0.5rem;
+  color: var(--pri);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
+}
+.hdr .crumb a:hover {
+  background: var(--hover);
+}
+.csep {
+  flex: none;
+  margin: 0 0.3rem;
+  color: var(--mute);
+  font-weight: 600;
+}
+/* The last step is the screen itself and speaks as its title. */
+.cnow {
+  min-width: 0;
+  padding-left: 0.2rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hact {
+  display: flex;
+  align-items: center;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+/* The icon button: a zone of 44 px, the sign in the color of the text, no red anywhere. */
+.ib {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  flex: none;
+  width: max(2.75rem, 44px);
+  min-height: max(2.75rem, 44px);
+  border: 0;
+  border-radius: 0.8rem;
+  background: none;
+  color: var(--ink);
+  transition: background 0.16s;
+}
+.ib:hover:not(:disabled) {
+  background: var(--hover);
+}
+.ib:active:not(:disabled) {
+  background: var(--line);
+}
+.ib:disabled {
+  background: var(--off);
+  color: var(--mute);
+}
+.ib.ibt {
+  width: auto;
+  padding: 0 0.7rem;
+}
+.ib small {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The one main button of a screen, in red, like the main action of the mockup. */
+.pri {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: max(2.75rem, 44px);
+  padding: 0.4rem 1.1rem;
+  border: 1px solid var(--red);
+  border-radius: 0.5rem;
+  background: var(--red);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: center;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+.pri:hover:not(:disabled) {
+  background: var(--red-press);
+  border-color: var(--red-press);
+}
+.pri:disabled {
+  background: var(--off);
+  border-color: var(--off);
+  color: var(--mute);
+}
+
+/* The question on the spot: the words, then the two answers side by side and of one width. */
+.cfm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 0.4rem 1rem;
+  margin-top: 0.6rem;
+  padding: 0.55rem 0.8rem;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  color: var(--ink);
+}
+.cfm-text {
+  display: grid;
+  flex: 1 1 16rem;
+  min-width: 0;
+  max-width: max-content;
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.cfm-text b {
+  font-weight: 600;
+}
+.cfm-acts {
+  display: grid;
+  flex: none;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 0.6rem;
+}
+.cfm-acts .btn {
+  min-height: max(2.75rem, 44px);
+  white-space: normal;
+}
+.cfm-acts .btn:not(.p, :hover, :disabled) {
+  background: var(--card);
+}
+/* What is asked about and its question share one place, as high as the higher of the two: the rest
+   of the screen stays where it is, and the answers stand where the press was. */
+.ask-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ask-place > * {
+  grid-area: 1 / 1;
+}
+.ask-place > .cfm {
+  margin-top: 0;
+}
+.ask-place:has(> .cfm) > :not(.cfm) {
+  visibility: hidden;
+}
+@container page (max-width: 47.5rem) {
+  .cfm-acts {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .cfm-acts .btn {
+    flex: 1 1 auto;
+    padding-inline: 0.75rem;
+  }
+}
+@container page (max-width: 18rem) {
+  .cfm-text,
+  .cfm-acts .btn {
+    font-size: 0.75rem;
+  }
+  .cfm-acts .btn {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* The save bar along the bottom while a screen is edited in place. */
+.sbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-top: 1rem;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -2px 10px rgb(0 0 0 / 8%);
+}
+.sbw {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0.55rem 2rem;
+}
+.sbw > span {
+  flex: 1 1 auto;
+  font-weight: 600;
+}
+.sbw button:not(.pri) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(2.75rem, 44px);
+  padding: 0.4rem 1.1rem;
+  border: 1px solid var(--pri);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--pri);
+  font-weight: 600;
+  transition: background 0.16s;
+}
+.sbw button:hover:not(:disabled, .pri) {
+  background: var(--hover);
+}
+.sbw button:disabled {
+  background: var(--off);
+  border-color: var(--off);
+  color: var(--mute);
+}
+
+/* Phone: the way and the actions each take a line of their own, the fields read from 16 px. */
+@container page (max-width: 47.5rem) {
+  .hdr {
+    flex-wrap: wrap;
+    gap: 0.15rem 0.3rem;
+  }
+  .hdr .crumb {
+    flex: 1 1 100%;
+  }
+  .cnow {
+    font-size: 1.15rem;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: break-word;
+  }
+  .hact {
+    flex: 1 1 100%;
+  }
+  /* The captions of edit and delete give way to the signs together: the two look alike. */
+  .ib-edit small,
+  .ib-delete small {
+    display: none;
+  }
+  .ib-edit.ibt,
+  .ib-delete.ibt {
+    width: max(2.75rem, 44px);
+    padding: 0;
+  }
+  .sbw {
+    padding: 0.55rem 1rem;
+  }
+  .sbw button {
+    flex: 1 1 auto;
+  }
+}

@@ -1,0 +1,806 @@
+/*
+The new look of the analysis: one scale for the HR grade and the points, filters with counters,
+the person between the list of people and the talk. The numbers follow the approved mock-up;
+every color is a token of globals.css.
+*/
+
+/* Tools: the filter segments on the left, the search on the right. */
+.al-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+.al-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.al-seg .btn {
+  min-height: 2.25rem;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.8125rem;
+}
+.al-seg b {
+  margin-left: 0.35rem;
+  font-weight: 600;
+}
+.al-seg .btn[aria-pressed="true"] b {
+  color: var(--on-pri-mute);
+}
+/* Somebody's grade and skills disagree: the filter that gathers them asks for a look. */
+.al-seg .al-warn:not([aria-pressed="true"]) {
+  border-color: var(--warnline);
+  background: var(--warnbg);
+  color: var(--warn);
+}
+.al-alarm {
+  color: var(--warn);
+  font-weight: 600;
+}
+.al-search {
+  min-width: 0;
+  max-width: 100%;
+}
+.al-find {
+  width: 17.5rem;
+  max-width: 100%;
+}
+/* Search and the one reset of all filters stand on the right of the tools. */
+.al-side-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* The list: one row per person, the header repeats the columns. */
+.al-card {
+  overflow: hidden;
+}
+.al-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.al-row {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 4.5rem 7.5rem 10.5rem;
+  column-gap: 1.5rem;
+  align-items: center;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0 1.25rem;
+  border-top: 1px solid var(--soft);
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+.al-head {
+  min-height: 2.75rem;
+  border-top: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--mute);
+}
+ul .al-row {
+  cursor: pointer;
+}
+ul li:first-child .al-row {
+  border-top: 0;
+}
+ul .al-row:hover {
+  background: var(--hover);
+}
+.al-sort {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.al-sort[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.al-axis {
+  display: block;
+  position: relative;
+  height: 1.25rem;
+}
+.al-axis span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--mute);
+}
+.al-name {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  padding-block: 0.5rem;
+}
+.al-name > .sub {
+  display: block;
+}
+.al-match {
+  display: block;
+  margin-block: 0.5rem;
+}
+.al-strip,
+.al-strip i {
+  display: block;
+  height: 0.3125rem;
+  border-radius: 1rem;
+  background: var(--line);
+}
+.al-strip {
+  margin-top: 0.1875rem;
+}
+.al-strip i {
+  background: var(--pri);
+}
+.al-name b {
+  display: block;
+  font-weight: 700;
+}
+.al-num,
+.al-diffs {
+  text-align: right;
+  font-weight: 700;
+}
+.al-wait {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--mute);
+}
+.al-verdict {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.al-mob {
+  display: none;
+  font-size: 0.8125rem;
+  color: var(--mute);
+}
+.al-empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+/* The scale: the track, the zone of the grade, the bounds, the point of the score. */
+.al-scale {
+  position: relative;
+  display: block;
+  height: 1.25rem;
+}
+.al-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.5rem;
+  height: 0.25rem;
+  background: var(--line);
+  border-radius: 2px;
+}
+.al-band {
+  position: absolute;
+  top: 0.125rem;
+  height: 1rem;
+  background: var(--track);
+  border-radius: 3px;
+}
+.al-tick {
+  position: absolute;
+  top: 0.25rem;
+  width: 1px;
+  height: 0.75rem;
+  background: var(--t1);
+}
+.al-point {
+  position: absolute;
+  top: 0.25rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: -0.375rem;
+  border-radius: 50%;
+  background: var(--pri);
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+/* The legend under the list and under the differences. */
+.al-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.625rem;
+  font-size: 0.8125rem;
+  color: var(--mute);
+}
+.al-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.al-key i,
+.al-tk {
+  display: inline-block;
+}
+.al-key .k-band {
+  width: 1.5rem;
+  height: 0.875rem;
+  border-radius: 3px;
+  background: var(--track);
+}
+.al-key .k-point {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--pri);
+}
+.al-scale.g .al-point,
+.al-key .k-point.g {
+  background: var(--okline);
+}
+.al-scale.w .al-point,
+.al-key .k-point.w {
+  background: var(--warnline);
+}
+.al-key .k-ring {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--pri);
+}
+.al-i {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tag .al-i {
+  margin-right: 0.3rem;
+}
+
+/* The person view: the narrow list on the left, the detail on the right. */
+.al-two {
+  display: grid;
+  grid-template-columns: 20rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  padding-bottom: 2rem;
+}
+.al-side {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: stretch;
+  padding: 0.75rem;
+}
+.al-back {
+  align-self: flex-start;
+}
+.al-siderow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+.al-siderow:hover {
+  background: var(--hover);
+}
+.al-siderow[aria-current="true"] {
+  background: var(--now);
+  box-shadow: inset 0 0 0 2px var(--pri);
+}
+.al-main {
+  min-width: 0;
+}
+.al-phone {
+  display: none;
+}
+
+.al-senior {
+  display: block;
+  margin-block: 0.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#comparison,
+.al-role {
+  scroll-margin-top: 8px;
+}
+.al-det {
+  padding: 1.25rem 1.5rem;
+  overflow: clip;
+}
+.al-dh {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.al-dh h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+}
+.al-about {
+  margin: 0.25rem 0 0;
+  color: var(--mute);
+}
+.al-dscore {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  column-gap: 0.75rem;
+  text-align: right;
+  font-size: 1.75rem;
+  line-height: 2rem;
+  font-weight: 700;
+}
+.al-dscore b {
+  flex: 1 0 100%;
+}
+/* How far the two ratings are apart: quiet words beside the level, a link when there is what to show. */
+.al-pair {
+  position: relative;
+  color: var(--mute);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+a.al-pair {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.2em;
+  padding-block: 13px;
+  margin-block: -13px;
+}
+.al-dscore span {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+.al-dscale {
+  margin: 1.25rem 0 0.5rem;
+}
+.al-dscale .al-scale {
+  height: 2rem;
+}
+.al-dscale .al-track {
+  top: 0.75rem;
+  height: 0.5rem;
+}
+.al-dscale .al-band {
+  top: 0.25rem;
+  height: 1.5rem;
+}
+.al-dscale .al-tick {
+  top: 0.25rem;
+  height: 1.5rem;
+}
+.al-dscale .al-point {
+  top: 0.4375rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-left: -0.5625rem;
+}
+.al-verdict-line {
+  margin: 0.75rem 0 0;
+}
+/* The verdict of the person: yellow asks to look at the grade again, green says all is well. */
+.al-call {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--okline);
+  border-radius: 0.75rem;
+  background: var(--ok);
+  color: var(--okfg);
+}
+.al-call.w {
+  border-color: var(--warnline);
+  background: var(--warnbg);
+  color: var(--warn);
+}
+.al-call svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.al-call p {
+  min-width: 0;
+  margin: 0;
+}
+.al-call b {
+  display: block;
+  font-size: 1.0625rem;
+}
+.al-call span {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--ink);
+}
+/* Large letters on a phone: the sign stands over the words and leaves them the whole width. */
+@container page (max-width: 21rem) {
+  .al-call {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}
+.al-wait-line {
+  margin: 0.75rem 0 0;
+}
+
+/* The percent of every role: the role of the period stands out, a press opens the reasons. */
+.al-roles {
+  margin-top: 1.25rem;
+}
+.al-roles h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.0625rem;
+}
+.al-role {
+  display: grid;
+  grid-template-columns: 0.5rem 14.5rem minmax(0, 1fr) 4rem 9rem;
+  column-gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  min-height: 2.25rem;
+  border-radius: 0.5rem;
+}
+.al-role:hover {
+  background: var(--soft);
+}
+.al-role:hover .al-bar {
+  background: var(--track);
+}
+/* The corner that turns down when the reasons are open; the topics below carry the same one. */
+.al-role::before,
+.rr-topic summary::before {
+  content: "";
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border: solid var(--half);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.al-role[aria-expanded="true"]::before,
+.rr-topic[open] > summary::before {
+  transform: rotate(45deg);
+}
+.al-role .al-bar {
+  position: relative;
+  height: 0.625rem;
+  background: var(--soft);
+  border-radius: 2px;
+}
+.al-role .al-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--half);
+  border-radius: 2px;
+}
+.al-role.own {
+  font-weight: 700;
+}
+.al-role.own .al-bar i {
+  background: var(--pri);
+}
+.al-roles > p:last-child {
+  margin: 0.375rem 0 0;
+  color: var(--mute);
+}
+
+/* The comparison of the two ratings. */
+.al-compare-h {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.0625rem;
+}
+.al-compare-seg {
+  margin-top: 0.5rem;
+}
+.al-topic-h {
+  margin: 0.75rem 0 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--mute);
+}
+.al-dr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem 9rem 6.5rem;
+  column-gap: 1rem;
+  align-items: center;
+  min-height: 2.75rem;
+  border-top: 1px solid var(--soft);
+}
+.al-drn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  padding: 0.25rem 0;
+}
+.al-drw {
+  font-size: 0.875rem;
+}
+
+/* The two marks on the scale from 0 to 3: the self mark is open, the lead's is filled. */
+.al-tk {
+  position: relative;
+  height: 1.5rem;
+  margin: 0 0.5rem;
+}
+.al-tk::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--t1);
+}
+.al-tk i {
+  position: absolute;
+  top: 50%;
+  width: 1px;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  background: var(--t1);
+}
+.al-tk em {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  background: var(--half);
+}
+.al-tk b {
+  position: absolute;
+  top: 50%;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: -0.4375rem 0 0 -0.4375rem;
+  border-radius: 50%;
+  background: var(--pri);
+}
+.al-tk b.self {
+  background: var(--card);
+  box-shadow: inset 0 0 0 3px var(--pri);
+}
+
+/* The question to the lead opens under its skill. */
+.al-ask {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0 0.75rem;
+}
+.al-ask p {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.al-ask .ad-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The end of the detail: the way to the card and the note of the journal. */
+.al-end {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+@container page (max-width: 68rem) {
+  .al-row {
+    grid-template-columns: 12rem minmax(0, 1fr) 3.5rem 9.5rem;
+    column-gap: 1rem;
+  }
+  .al-row .al-diffs,
+  .al-head .al-sort.wide {
+    display: none;
+  }
+  .al-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .al-phone {
+    display: inline-flex;
+    margin-bottom: 0.75rem;
+  }
+  .al-side {
+    display: none;
+  }
+}
+
+@container page (max-width: 52rem) {
+  .al-find {
+    width: 100%;
+  }
+  /* The filter chips join the shared phone rule of the 44 px press zone. */
+  .al-seg .btn {
+    min-height: max(2.75rem, 44px);
+  }
+  .al-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.625rem 0.75rem;
+    row-gap: 0.5rem;
+  }
+  .al-row .al-name {
+    grid-area: 1 / 1;
+  }
+  .al-row .al-num {
+    grid-area: 1 / 2;
+    text-align: right;
+  }
+  .al-row .al-scale {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .al-verdict {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .al-mob {
+    display: inline;
+  }
+  .al-head {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .al-head .al-sort {
+    min-width: 44px;
+  }
+  .al-head > span {
+    display: none;
+  }
+  .al-det {
+    padding: 1rem 0.75rem;
+  }
+  /* The link goes under the whole head: beside the score it would narrow the name and the role. */
+  .al-dh {
+    display: grid;
+    grid-template: auto 1fr auto / minmax(0, 1fr) auto;
+    gap: 0;
+  }
+  .al-dh > :first-child {
+    grid-area: 1 / 1 / 3;
+  }
+  .al-dscore {
+    display: contents;
+    font-size: 1.375rem;
+  }
+  .al-dscore b,
+  .al-dscore span {
+    grid-column: 2;
+    padding-left: 1rem;
+  }
+  .al-pair {
+    grid-area: 3 / 1 / auto / -1;
+    order: 1;
+    justify-self: start;
+  }
+  /* A narrow scale names the own level and the next one only. */
+  .al-axis .al-spare {
+    display: none;
+  }
+  .al-axis .al-late {
+    transform: translateX(-100%);
+  }
+  .al-role {
+    grid-template-columns: 0.5rem minmax(0, 1fr) auto;
+    row-gap: 0.375rem;
+    min-height: max(2.75rem, 44px);
+    padding: 0.5rem 0;
+  }
+  .al-role > span:first-child,
+  .al-role-l {
+    overflow-wrap: anywhere;
+  }
+  .al-role .al-bar {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+  .al-role-l {
+    grid-column: 2 / -1;
+    grid-row: 3;
+  }
+  .al-dr {
+    grid-template-columns: minmax(0, 1fr) min(8.5rem, 42vw);
+    row-gap: 0.25rem;
+    padding: 0.5rem 0;
+    overflow-wrap: anywhere;
+  }
+  .al-dr .al-tk {
+    grid-row: 2;
+    width: auto;
+    margin: 0;
+  }
+  .al-dr .al-drw {
+    grid-row: 2;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Enlarged text on a phone: the score goes under the name, the skill takes the whole line. */
+@container page (max-width: 19rem) {
+  .al-role > span:first-child {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+  .al-role-l {
+    grid-column: 2;
+  }
+  .al-role .al-num {
+    grid-column: 3;
+    grid-row: 3;
+  }
+  .al-dh {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .al-dscore {
+    display: flex;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .al-dscore b,
+  .al-dscore span {
+    padding-left: 0;
+  }
+  .al-dr .al-drn,
+  .al-dr > :nth-child(n + 4) {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .al-verdict {
+    flex-wrap: wrap;
+  }
+  .al-dr .al-tk,
+  .al-dr .al-drw {
+    grid-row: auto;
+  }
+}

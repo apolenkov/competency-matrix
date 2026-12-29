@@ -1,0 +1,594 @@
+// The database of the web assessment. Training mode runs it inside Node with PGlite, a server with PostgreSQL.
+// Checks and triggers that Prisma cannot describe are at the end of the first migration.
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Mode {
+  TRAINING
+  WORK
+}
+
+enum Side {
+  SELF
+  LEAD
+  /// The administrator rates the person; then it is the mark that counts.
+  ADMIN
+}
+
+enum SendingKind {
+  SENT
+  RECALLED
+}
+
+enum AuditAction {
+  SIGN_IN
+  VIEW_RATINGS
+  CHANGE_ACCESS
+  CHANGE_REVIEWER
+  CHANGE_ROLE
+  CHANGE_TEAM
+  OPEN_PERIOD
+  CLOSE_PERIOD
+  IMPORT_BOOK
+  EXPORT_BOOK
+  CHANGE_PERSON
+  RATE_AS_ADMIN
+  CHANGE_CATALOG
+  CHANGE_DICTIONARY
+  DELETE_ENTRY
+  RESTORE_ENTRY
+  /// The administrator gave a one-time link to name a password.
+  SIGN_IN_LINK
+  /// A person changed their own skills, or an administrator left one of them personal. It names no mark.
+  CHANGE_PERSONAL_SKILL
+}
+
+/// What the administrators have decided about a personal skill.
+enum PersonalDecision {
+  PROPOSED
+  KEPT
+  SHARED
+}
+
+/// One row. A database filled with invented people never becomes a working one, and the reverse.
+model Installation {
+  id   Int  @id @default(1)
+  mode Mode
+}
+
+/// LEAD: the person and the tech lead. SELF: the person alone. ADMIN: the person and the
+/// administrator. NONE: nobody rates, the person stands out of the assessment.
+enum RatingMode {
+  LEAD
+  SELF
+  ADMIN
+  NONE
+}
+
+model Person {
+  products       PersonProduct[]
+  id             String             @id @default(cuid())
+  /// The number of the person in the Excel workbook.
+  bookId         String?            @unique
+  name           String
+  /// Lower case. It finds the person at a sign-in with a password and at the first one through the company.
+  email          String?            @unique
+  /// The permanent identifier of the sign-in provider, empty until the first sign-in.
+  ssoSubject     String?            @unique
+  /// scrypt with its salt and cost inside; null until the person has named a password.
+  passwordHash   String?
+  isAdmin        Boolean            @default(false)
+  isActive       Boolean            @default(true)
+  /// A name from ROLES; null for a person who is not assessed.
+  role           String?
+  /// The role the administrator has named; null while it is picked by the scores.
+  manualRole     String?
+  /// Only for the gender of the words of the state.
+  isFemale       Boolean            @default(false)
+  assignedLevel  String             @default("")
+  jobTitleId     String?
+  jobTitle       JobTitle?          @relation(fields: [jobTitleId], references: [id])
+  /// The grade given by HR.
+  gradeId        String?
+  grade          Grade?             @relation(fields: [gradeId], references: [id])
+  /// Removed by the administrator; kept for thirty days.
+  deletedAt      DateTime?
+  sessions       Session[]
+  reviews        Review[]           @relation("subject")
+  checks         Review[]           @relation("reviewer")
+  ratings        Rating[]
+  changes        RatingChange[]
+  events         AuditEvent[]
+  selfReads      SelfRead[]
+  sends          Sending[]
+  draftRuns      DraftRun[]
+  issued         IssuedResult[]
+  /// Whose marks count for the person: the administrator chooses it on the card.
+  ratingMode     RatingMode         @default(LEAD)
+  teamId         String?
+  team           Team?              @relation("members", fields: [teamId], references: [id])
+  leads          Team[]             @relation("lead")
+  passwordLink   PasswordLink?
+  ownSkills      PersonalSkill[]    @relation("owner")
+  decidedSkills  PersonalSkill[]    @relation("decider")
+  revisions      SelfRevision[]
+  checkpoints    PeriodCheckpoint[]
+  trashEntries   Trash[]
+  adminAnswers   AdminUndo[]
+  targetedEvents AuditEvent[]       @relation("target")
+  formerEvents   AuditEvent[]       @relation("formerReviewer")
+  nextEvents     AuditEvent[]       @relation("nextReviewer")
+}
+
+/// A skill a person has added to their own list. It takes part in no sheet, score or count.
+model PersonalSkill {
+  id            String           @id @default(cuid())
+  personId      String
+  person        Person           @relation("owner", fields: [personId], references: [id])
+  name          String
+  about         String           @default("")
+  /// The person's own mark, 0 to 3; null while there is none.
+  value         Int?
+  createdAt     DateTime         @default(now())
+  deletedAt     DateTime?
+  decision      PersonalDecision @default(PROPOSED)
+  decidedAt     DateTime?
+  decidedById   String?
+  decidedBy     Person?          @relation("decider", fields: [decidedById], references: [id])
+  /// The skill of the catalogue it has become.
+  sharedSkillId String?
+  sharedSkill   Skill?           @relation(fields: [sharedSkillId], references: [id], onDelete: Restrict)
+
+  @@index([personId])
+}
+
+/// The one-time link to name a password. One for a person: a new link takes the place of the old one.
+model PasswordLink {
+  personId  String    @id
+  person    Person    @relation(fields: [personId], references: [id])
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+/// Wrong passwords in a row for one address of the mail, known or not.
+model SignInFailure {
+  emailHash   String    @id
+  count       Int
+  lockedUntil DateTime?
+  changedAt   DateTime
+
+  @@index([changedAt])
+}
+
+/// One attempt to sign in with a password from one network address.
+model SignInTry {
+  id          String   @id @default(cuid())
+  addressHash String
+  at          DateTime @default(now())
+
+  @@index([addressHash, at])
+  @@index([at])
+}
+
+/// A team: its tech lead checks its people unless the administrator names somebody else.
+model Team {
+  id        String    @id @default(cuid())
+  /// Unique among the teams that are not deleted; see the migration.
+  name      String
+  leadId    String?
+  lead      Person?   @relation("lead", fields: [leadId], references: [id])
+  members   Person[]  @relation("members")
+  deletedAt DateTime?
+}
+
+model Session {
+  tokenHash     String   @id
+  personId      String
+  person        Person   @relation(fields: [personId], references: [id])
+  expiresAt     DateTime
+  /// Unique: the same answer of the provider cannot open a second session.
+  samlRequestId String?  @unique
+
+  @@index([personId, expiresAt])
+  @@index([expiresAt])
+}
+
+/// Requests sent to the sign-in provider; an answer to an unknown request is refused.
+model SamlRequest {
+  id        String   @id
+  value     String
+  /// The page the person has asked for. It stays here: what the provider brings back is not trusted with it.
+  returnTo  String   @default("/")
+  createdAt DateTime @default(now())
+}
+
+model Period {
+  checkpoints PeriodCheckpoint[]
+  id          String             @id @default(cuid())
+  /// Year and month, 202612, the same number as in the workbook.
+  code        Int                @unique
+  closedAt    DateTime?
+  /// Skills, weights and thresholds of this period: a later change of weights leaves its results alone.
+  catalog     Json
+  /// Name changes since opening. The scoring catalogue itself stays frozen.
+  roleRenames Json               @default("[]")
+  reviews     Review[]
+}
+
+/// One person in one period and who checks them. The stage is worked out from the ratings, not stored.
+model Review {
+  revisions     SelfRevision[]
+  id            String            @id @default(cuid())
+  periodId      String
+  period        Period            @relation(fields: [periodId], references: [id])
+  personId      String
+  person        Person            @relation("subject", fields: [personId], references: [id])
+  reviewerId    String?
+  /// A separate assignment stays in place through team changes.
+  isNamed       Boolean           @default(false)
+  reviewer      Person?           @relation("reviewer", fields: [reviewerId], references: [id])
+  role          String
+  assignedLevel String
+  /// Who rated the person when the period was closed; empty while it is open.
+  ratingMode    RatingMode?
+  /// The talk has started: the tech lead can no longer add new ratings.
+  talkOpenedAt  DateTime?
+  /// What the two agreed on; it goes into the issued result.
+  agreement     String            @default("")
+  ratings       Rating[]
+  changes       RatingChange[]
+  requests      Reconsideration[]
+  results       IssuedResult[]
+  events        AuditEvent[]
+  selfReads     SelfRead[]
+  sends         Sending[]
+  draftRuns     DraftRun[]
+  priorSources  SelfRevision[]    @relation("copiedReview")
+  adminAnswers  AdminUndo[]
+
+  @@unique([periodId, personId])
+  @@index([reviewerId])
+  @@index([personId])
+}
+
+/// Who has been shown the self-rating of a review.
+model SelfRead {
+  reviewId String
+  review   Review @relation(fields: [reviewId], references: [id])
+  readerId String
+  reader   Person @relation(fields: [readerId], references: [id])
+
+  @@id([reviewId, readerId])
+}
+
+model Rating {
+  reviewId   String
+  review     Review    @relation(fields: [reviewId], references: [id])
+  skillId    String
+  side       Side
+  /// Whole 0 to 3; a workbook of an earlier period may hold a fraction.
+  value      Float?
+  /// The tech lead has nothing to judge by; the reason is in the note.
+  cannotRate Boolean   @default(false)
+  note       String    @default("")
+  sentAt     DateTime?
+  /// null for ratings loaded from a book: the book does not name the lead who wrote them.
+  authorId   String?
+  author     Person?   @relation(fields: [authorId], references: [id])
+  updatedAt  DateTime  @updatedAt
+
+  @@id([reviewId, skillId, side])
+}
+
+/// Every sending and every recall of one side of a review. Written once: a new sending never replaces an old one.
+model Sending {
+  id       String      @id @default(cuid())
+  reviewId String
+  review   Review      @relation(fields: [reviewId], references: [id])
+  side     Side
+  authorId String
+  author   Person      @relation(fields: [authorId], references: [id])
+  kind     SendingKind
+  /// How many skills were sent or taken back; their marks are not here.
+  skills   Int
+  at       DateTime
+
+  @@index([reviewId])
+  @@index([authorId])
+  @@index([at])
+}
+
+/// One stretch of work on a draft, without a long break or a sending in the middle. Only its author reads it.
+model DraftRun {
+  id        String   @id @default(cuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id])
+  side      Side
+  authorId  String
+  author    Person   @relation(fields: [authorId], references: [id])
+  /// The skills changed in it, each one once.
+  skillIds  String[]
+  changedAt DateTime
+
+  @@index([authorId, changedAt])
+}
+
+/// The last sent answer behind an administrator's draft. Not a correction event.
+model AdminUndo {
+  reviewId String
+  review   Review   @relation(fields: [reviewId], references: [id])
+  skillId  String
+  authorId String
+  author   Person   @relation(fields: [authorId], references: [id])
+  value    Float?
+  note     String
+  sentAt   DateTime
+
+  @@id([reviewId, skillId])
+  @@index([authorId])
+}
+
+/// Who corrected a sent answer, when and why.
+model RatingChange {
+  id        String   @id @default(cuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id])
+  skillId   String
+  side      Side
+  actorId   String
+  actor     Person   @relation(fields: [actorId], references: [id])
+  fromValue Float?
+  toValue   Float?
+  reason    String
+  at        DateTime @default(now())
+
+  @@index([reviewId])
+}
+
+/// The employee asks to look at one skill again after the result is issued; the administrator asks the tech lead.
+model Reconsideration {
+  id         String    @id @default(cuid())
+  reviewId   String
+  review     Review    @relation(fields: [reviewId], references: [id])
+  skillId    String
+  example    String
+  askedAt    DateTime  @default(now())
+  byAdmin    Boolean   @default(false)
+  /// Null until the administrator answers.
+  isAccepted Boolean?
+  reply      String    @default("")
+  /// Declined, or a new result is issued.
+  closedAt   DateTime?
+
+  @@index([reviewId])
+}
+
+/// All that the employee sees of the tech lead's work. Written at the issue and never changed.
+model IssuedResult {
+  id         String         @id @default(cuid())
+  reviewId   String
+  review     Review         @relation(fields: [reviewId], references: [id])
+  number     Int
+  issuedById String
+  issuedBy   Person         @relation(fields: [issuedById], references: [id])
+  issuedAt   DateTime       @default(now())
+  content    Json
+  receipt    ResultReceipt?
+
+  @@unique([reviewId, number])
+}
+
+/// The employee has read the result; it does not mean they agree.
+model ResultReceipt {
+  resultId String       @id
+  result   IssuedResult @relation(fields: [resultId], references: [id])
+  readAt   DateTime     @default(now())
+}
+
+/// Views and decisions of an administrator. It holds no ratings: those are in RatingChange.
+model AuditEvent {
+  id               String      @id @default(cuid())
+  actorId          String
+  actor            Person      @relation(fields: [actorId], references: [id])
+  action           AuditAction
+  reviewId         String?
+  review           Review?     @relation(fields: [reviewId], references: [id])
+  /// The person whose access, role, team or reviewer was changed.
+  targetId         String?
+  /// Who checked before and after CHANGE_REVIEWER; empty for any other action.
+  fromReviewerId   String?
+  toReviewerId     String?
+  /// The name of the role, skill, team or dictionary value that was changed.
+  subject          String?
+  at               DateTime    @default(now())
+  target           Person?     @relation("target", fields: [targetId], references: [id], onDelete: Restrict)
+  previousReviewer Person?     @relation("formerReviewer", fields: [fromReviewerId], references: [id], onDelete: Restrict)
+  nextReviewer     Person?     @relation("nextReviewer", fields: [toReviewerId], references: [id], onDelete: Restrict)
+
+  @@index([at])
+  @@index([actorId, at])
+  @@index([reviewId, at])
+  @@index([targetId, at])
+}
+
+// Reference books of the administrator. A deleted value stays for thirty days; names are unique among
+// the live ones, and the server checks that.
+
+model JobTitle {
+  id        String    @id @default(cuid())
+  name      String
+  /// The usual grade of the job title.
+  gradeId   String?
+  grade     Grade?    @relation(fields: [gradeId], references: [id])
+  position  Int
+  deletedAt DateTime?
+  people    Person[]
+}
+
+model Grade {
+  id              String     @id @default(cuid())
+  name            String
+  expectedLevelId String?
+  expectedLevel   Level?     @relation(fields: [expectedLevelId], references: [id])
+  position        Int
+  deletedAt       DateTime?
+  people          Person[]
+  jobTitles       JobTitle[]
+}
+
+/// A level by the skills: the points out of 1000 it starts at.
+model Level {
+  id         String    @id @default(cuid())
+  name       String
+  fromPoints Int
+  deletedAt  DateTime?
+  grades     Grade[]
+}
+
+/// A topic of skills, one stage of the work.
+model Stage {
+  id        String    @id @default(cuid())
+  name      String
+  about     String    @default("")
+  position  Int
+  deletedAt DateTime?
+  skills    Skill[]
+}
+
+/// The name of one mark of the scale 0 to 3; the marks themselves take part in the calculation.
+model ScaleStep {
+  value Int    @id
+  name  String
+}
+
+model Role {
+  minimum   Int               @default(40)
+  id        String            @id @default(cuid())
+  name      String
+  position  Int
+  deletedAt DateTime?
+  skills    RoleSkill[]
+  weights   RoleSkillWeight[]
+}
+
+model Skill {
+  id          String            @id @default(cuid())
+  name        String
+  about       String            @default("")
+  stageId     String
+  stage       Stage             @relation(fields: [stageId], references: [id])
+  sourceBlock String            @default("")
+  sourceName  String            @default("")
+  position    Int
+  deletedAt   DateTime?
+  roles       RoleSkill[]
+  weights     RoleSkillWeight[]
+  personal    PersonalSkill[]
+}
+
+model RoleSkill {
+  roleId  String
+  role    Role   @relation(fields: [roleId], references: [id])
+  skillId String
+  skill   Skill  @relation(fields: [skillId], references: [id])
+  /// The share of the skill in the score of the role; the period scales the shares to 1000.
+  weight  Float
+  /// The mark the role asks for, 0 to 3.
+  need    Int
+
+  @@id([roleId, skillId])
+}
+
+/// Last raw weight for each positive requirement, including zero-weight stage skills.
+model RoleSkillWeight {
+  roleId  String
+  role    Role   @relation(fields: [roleId], references: [id])
+  skillId String
+  skill   Skill  @relation(fields: [skillId], references: [id])
+  need    Int
+  weight  Float
+
+  @@id([roleId, skillId, need])
+}
+
+/// What was deleted and how to bring it back.
+model Trash {
+  id        String   @id @default(cuid())
+  kind      String
+  refId     String
+  name      String
+  data      Json
+  actorId   String
+  deletedAt DateTime @default(now())
+  actor     Person   @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([actorId])
+  @@index([deletedAt])
+  @@index([kind, refId])
+}
+
+model Product {
+  id        String          @id @default(cuid())
+  name      String
+  position  Int
+  deletedAt DateTime?
+  people    PersonProduct[]
+}
+
+model PersonProduct {
+  personId  String
+  productId String
+  person    Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([personId, productId])
+  @@index([productId])
+}
+
+/// The complete self-rating. A restore adds a new row; it never changes an older one.
+model SelfRevision {
+  id             String         @id @default(cuid())
+  seq            Int            @unique @default(autoincrement())
+  reviewId       String
+  review         Review         @relation(fields: [reviewId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ownerId        String
+  at             DateTime       @default(now())
+  kind           String
+  entries        Json
+  sourceId       String?
+  requestId      String?
+  owner          Person         @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  source         SelfRevision?  @relation("restoredRevision", fields: [sourceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  restores       SelfRevision[] @relation("restoredRevision")
+  sourceReviewId String?
+  sourceReview   Review?        @relation("copiedReview", fields: [sourceReviewId], references: [id], onDelete: Restrict)
+  requestData    Json?
+
+  @@unique([reviewId, requestId])
+  @@index([reviewId, seq])
+  @@index([ownerId])
+  @@index([sourceId])
+  @@index([sourceReviewId])
+}
+
+/// The state of a period at a point in time. Taking a checkpoint does not close the period.
+model PeriodCheckpoint {
+  id       String   @id @default(cuid())
+  periodId String
+  period   Period   @relation(fields: [periodId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actorId  String
+  at       DateTime @default(now())
+  snapshot Json
+  actor    Person   @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([periodId, at])
+  @@index([actorId])
+}

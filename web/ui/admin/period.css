@@ -1,0 +1,36 @@
+/* Period course and journal: sticky heads of groups, the line of page turning. */
+
+/* The head of a stage or of the topics stays on top while its own rows slide under it. */
+.pd-stuck {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: 0.6rem;
+}
+.ad-stage-group .pd-stuck {
+  background: var(--bg);
+}
+.ad-tcard.card {
+  /* An overflow clip would make the sticky head of the topics motionless. */
+  overflow: visible;
+}
+.ad-tcard .pd-stuck {
+  background: var(--card);
+}
+.ad-thead a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* One line under the list: two turns of the page and the count between them. */
+.pd-pages {
+  align-items: center;
+  justify-content: center;
+  margin-top: 1rem;
+}
+/* The switch and the reset sit with the filters, on the line of their fields. */
+.jn-filters .link,
+.jn-filters .btn {
+  min-height: max(2.6rem, 44px);
+}

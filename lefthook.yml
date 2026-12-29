@@ -1,0 +1,66 @@
+# Hooks are installed by pnpm install; --no-verify must not be used to bypass them.
+# Script names and stages follow standards/checks.json; staged variants are allowed by standards/README.md.
+glob_matcher: doublestar
+
+# Fast checks on changed files; the hook does not edit files itself.
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: "**/*.{ts,tsx,mts,js,mjs,css,json,jsonc,md,yml,yaml}"
+      run: pnpm run format:staged {staged_files}
+    # Every staged file: the folder-structure rule also covers documents and data.
+    lint:
+      run: pnpm run lint:staged {staged_files}
+    typecheck:
+      run: pnpm run typecheck
+    ls-lint:
+      run: pnpm run ls-lint
+    spell:
+      glob: "**/*.{ts,tsx}"
+      run: pnpm run spell:staged {staged_files}
+    secrets:
+      # Gitleaks reads a plain diff: the colour is added last and wins, other `git -c` settings stay.
+      run: GIT_CONFIG_PARAMETERS="${GIT_CONFIG_PARAMETERS:+$GIT_CONFIG_PARAMETERS }'color.diff=false'" gitleaks git --pre-commit --staged --no-banner --redact
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
+
+# Full checks before push.
+# A constant file keeps each job enabled when lefthook sees no push files (an empty commit, a branch
+# deletion, a branch that is not checked out); the command ignores it.
+pre-push:
+  parallel: true
+  commands:
+    format:
+      files: echo package.json
+      run: ": {files} && node --run format"
+    lint:
+      files: echo package.json
+      run: ": {files} && node --run lint"
+    typecheck:
+      files: echo package.json
+      run: ": {files} && node --run typecheck"
+    layers:
+      files: echo package.json
+      run: ": {files} && node --run layers"
+    ls-lint:
+      files: echo package.json
+      run: ": {files} && node --run ls-lint"
+    unused:
+      files: echo package.json
+      run: ": {files} && node --run unused"
+    copies:
+      files: echo package.json
+      run: ": {files} && node --run copies"
+    spell:
+      files: echo package.json
+      run: ": {files} && node --run spell"
+    standards:
+      files: echo package.json
+      run: ": {files} && node --run standards:verify"
+    test:
+      files: echo package.json
+      run: ": {files} && node --run test"

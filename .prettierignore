@@ -1,0 +1,11 @@
+node_modules/
+.artifacts/
+.worktrees/
+dist/
+exports/
+web/.next/
+web/generated/
+web/next-env.d.ts
+pnpm-lock.yaml
+# The copy of the shared standard is pinned by its hash.
+standards/

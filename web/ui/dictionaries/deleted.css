@@ -1,0 +1,87 @@
+.tr-panel {
+  margin-block: 1rem;
+  scroll-margin-top: 7rem;
+}
+.tr-panel > summary {
+  width: fit-content;
+  padding-block: 0.75rem;
+  cursor: pointer;
+  min-height: 44px;
+}
+.tr-panel .btn {
+  min-height: 44px;
+}
+.tr-note {
+  color: var(--mute);
+  font-size: 0.875rem;
+  margin: 0 0 0.75rem;
+}
+
+.tr-wrap {
+  overflow-x: auto;
+  margin-bottom: 1.1rem;
+}
+
+.tr-table {
+  width: 100%;
+  /* The columns keep their widths when the last entry leaves: only the lines come and go. */
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.tr-table th:nth-child(2) {
+  width: 12rem;
+}
+
+.tr-table th:last-child {
+  width: 9rem;
+}
+
+.tr-table th,
+.tr-table td {
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 0.6rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.tr-table thead th {
+  color: var(--mute);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.tr-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tr-empty {
+  padding: 1rem 1.25rem;
+  color: var(--mute);
+}
+
+/* A phone has no width for three columns: the name, the date and the way back stand in a stack. */
+@container page (max-width: 47.5rem) {
+  .tr-table thead {
+    display: none;
+  }
+  .tr-table,
+  .tr-table tbody {
+    display: block;
+  }
+  .tr-table tr {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .tr-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .tr-table td {
+    padding: 0;
+    border: 0;
+  }
+}

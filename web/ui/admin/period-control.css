@@ -1,0 +1,45 @@
+/* The block of the assessment: its state line, the button and the refusal under them. It leans on
+   the common styles only, so it stands the same on any screen. */
+.ad-period-bar {
+  margin-top: 1.25rem;
+}
+/* The two actions share one grid cell with their confirmation. */
+.ad-period-lines > .ad-period-line + .ad-period-line {
+  border-top: 1px solid var(--line);
+}
+.ad-period-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.25rem;
+}
+.ad-period-line .btn {
+  min-height: max(2.75rem, 44px);
+  white-space: normal;
+}
+/* The question fills the card in place of the line, so it needs no box of its own. */
+.ad-period-bar .cfm {
+  padding-inline: 1.25rem;
+  border: 0;
+}
+/* The empty notice keeps no room of its own: only a live refusal pushes the bottom of the
+   card out, so no blank strip stands under the bar. */
+.ad-period-bar .ad-alert {
+  padding: 0 1.25rem;
+}
+.ad-period-bar .ad-alert:has(.say) {
+  padding-bottom: 0.85rem;
+}
+@container page (max-width: 47.5rem) {
+  .ad-period-line {
+    padding: 0.85rem 1rem;
+  }
+  .ad-period-bar .ad-alert {
+    padding: 0 1rem;
+  }
+  .ad-period-bar .cfm {
+    padding-inline: 1rem;
+  }
+}

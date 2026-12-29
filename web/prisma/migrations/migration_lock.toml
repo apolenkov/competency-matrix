@@ -1,0 +1,2 @@
+# Prisma keeps the kind of the database here.
+provider = "postgresql"

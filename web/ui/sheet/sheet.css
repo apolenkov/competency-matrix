@@ -1,0 +1,861 @@
+/* The two rating screens: one long canvas of topics with stuck edges. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-bottom: 9rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+/* Keep the final skill clear of the fixed bar even when main.wrap sets page padding. */
+.sheet-main.wrap {
+  padding-bottom: 10rem;
+}
+
+/* The head of the sheet: the only part of the screen that stays stuck on scroll. Its content
+   keeps the same wrap as the canvas below, so nothing here stands wider than the page. */
+.shead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.shead .wrap {
+  padding-block: 0.6rem 0.5rem;
+}
+.hrow {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-height: 2.75rem;
+}
+.htitle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+}
+.sheet-count {
+  min-width: 6.5rem;
+  font-weight: 600;
+  color: var(--mute);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.sheet-count b {
+  color: var(--ink);
+}
+.hacts .btn {
+  gap: 0.3rem;
+}
+.hacts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.in-place {
+  margin: 0 0 0.25rem;
+}
+/* The lead's main-skills line: one note in the flow above the canvas, not in the stuck head. */
+.main-first {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.main-first .btn {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.25;
+  padding: 0.25rem 0.6rem;
+  font-size: inherit;
+}
+/* The progress strip: one part per topic, as wide as its number of skills. It is not a button. */
+.strip {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  height: 0.875rem;
+  margin-top: 0.5rem;
+}
+.strip i {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  background: var(--track);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.strip i b {
+  display: block;
+  height: 100%;
+  background: var(--well);
+}
+.strip i:empty {
+  min-width: 4px;
+  background: transparent;
+}
+.strip i.cur {
+  box-shadow: inset 0 0 0 2px var(--pri);
+}
+
+/* The canvas. The clip hides a too wide child without turning the canvas into a scroll box:
+   an overflow box of its own would make the stuck axis measure its top from here, not the window,
+   and the dark row would drop onto the first group. */
+.sheet {
+  overflow: clip;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem repeat(3, 5.25rem);
+  column-gap: 0.5rem;
+  align-items: center;
+  padding: 0 0.75rem 0 1rem;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--soft);
+  scroll-margin: 13rem 0 6rem;
+}
+.row .nm > .sub {
+  white-space: nowrap;
+}
+.row .nm {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.375rem 0;
+  margin: 0;
+  font-weight: 400;
+}
+/* The sheet axis sticks under the head so that the whole sheet is one press away anywhere.
+   The stuck head is a little over 5.2 rem of padding, line and strip, all of it in rem, so the
+   axis line keeps its place under larger text too; a hair of overlap beats a hair of gap. */
+.all {
+  position: sticky;
+  top: calc(5.2rem + 1px);
+  z-index: 10;
+  background: #454c54;
+  color: var(--line);
+  border: 0;
+  border-radius: 0.8rem 0.8rem 0 0;
+  min-height: 3.5rem;
+  font-weight: 700;
+}
+.all .nm,
+.hd .nm {
+  padding: 0;
+  font-weight: 700;
+}
+.all .no,
+.all .link {
+  color: inherit;
+}
+.hd {
+  background: var(--soft);
+  font-weight: 700;
+  min-height: 3rem;
+  border-top: 1px solid var(--line);
+}
+
+.all .topic-scope {
+  color: inherit;
+}
+
+.topic-scope {
+  grid-column: 1 / -1;
+  padding-bottom: 0.5rem;
+}
+
+.fold {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 1.5rem;
+  flex: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: var(--mute);
+  padding: 0 0.25rem;
+}
+.no {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--pri);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  padding: 0.25rem 0.25rem;
+  white-space: nowrap;
+}
+
+/* The axis of four values: the same buttons on a row and on a head. */
+.k {
+  position: relative;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--track);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-align: center;
+  transition: background 0.12s;
+}
+/* The press area reaches past the square without moving the row: gaps and borders stay exact. */
+.k::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem -0.1875rem;
+}
+.k:hover:not(:disabled) {
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1px var(--pri);
+}
+.k:disabled {
+  background: var(--off);
+  color: var(--mute);
+  cursor: not-allowed;
+}
+.k[aria-checked="true"],
+.k[aria-pressed="true"] {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--pri);
+}
+.k.v0[aria-checked="true"] {
+  background: var(--soft);
+}
+.k.v1[aria-checked="true"] {
+  background: var(--s2);
+}
+.k.v2[aria-checked="true"] {
+  background: var(--half);
+  color: var(--card);
+}
+.k.v3[aria-checked="true"] {
+  background: var(--press);
+  color: var(--card);
+}
+.row .mass {
+  background: transparent;
+  color: var(--mute);
+}
+.all .mass {
+  color: var(--line);
+}
+.row .mass:hover {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* A skill row: the name stands at the line of the topic name above it, no sign before it. */
+.sk1 .nm {
+  padding-left: 2rem;
+}
+.sk1.sent {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.nr {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-weight: inherit;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  /* A thin dotted line says the name opens its explanation; it firms up under the pointer. */
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--track);
+  text-underline-offset: 0.2em;
+}
+.nr:hover {
+  text-decoration-style: solid;
+}
+.sk1:hover {
+  background: var(--soft);
+}
+.sk1:focus-within {
+  background: var(--now);
+}
+.empty-note {
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+/* The bar stuck to the bottom: saving on the left, the buttons of the screen on the right. */
+.sfoot {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -0.2rem 0.8rem rgb(20 45 34 / 0.06);
+}
+.sfoot .bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  flex-wrap: wrap;
+  min-height: 4rem;
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: 0.5rem 1rem max(0.5rem, env(safe-area-inset-bottom));
+}
+.sfoot .save {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+}
+.sfoot .save:has(+ .save-at) {
+  flex: 0 1 auto;
+}
+.save-at {
+  margin-right: auto;
+}
+.acts {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  flex-wrap: wrap;
+}
+/* The question before the sending takes the bar over, its answers at the right end as the buttons were. */
+.sfoot .cfm {
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: 0.5rem 1rem max(0.5rem, env(safe-area-inset-bottom));
+  border: 0;
+  background: none;
+}
+/* What the last mass press did: a dark strip right above the bar. */
+.word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  background: var(--face);
+  color: var(--card);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.word .link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  min-height: 1.75rem;
+}
+
+/* The floating hint and the popovers. The hint never moves a row: it floats over the page. */
+.pop {
+  position: fixed;
+  z-index: 50;
+  width: 18rem;
+  max-width: calc(100vw - 1rem);
+  background: var(--face);
+  color: var(--card);
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  pointer-events: none;
+  box-shadow: 0 0.5rem 1.5rem rgb(20 30 40 / 0.25);
+  transform: translateX(-50%);
+}
+.pop.big {
+  width: 23rem;
+  transform: none;
+  pointer-events: auto;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 0.75rem 2rem rgb(20 30 40 / 0.25);
+  padding: 1rem;
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+}
+.pop-note {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+}
+.pop.big h3 {
+  font-size: 0.9375rem;
+  margin: 0 0 0.25rem;
+}
+.pop.big p {
+  margin: 0 0 0.5rem;
+}
+.pop-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.lv {
+  display: flex;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.4rem;
+  min-height: 2.75rem;
+  align-items: flex-start;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.lv:hover:not(:disabled) {
+  background: var(--soft);
+}
+.lv[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--pri);
+}
+.lv > b {
+  width: 1rem;
+  flex: none;
+}
+.lv span b {
+  display: block;
+  width: auto;
+}
+.lv:disabled {
+  color: var(--mute);
+  cursor: not-allowed;
+}
+.cannot {
+  display: grid;
+  gap: 0.5rem;
+}
+.cannot .btn {
+  justify-self: start;
+}
+/* The panel of topics: at any width it scrolls inside itself and never grows past the window. */
+.pop.big.panel {
+  max-height: 85vh;
+  overflow: auto;
+}
+/* The list of topics: the column left of the canvas and the panel under the topics button are
+   the same list; a topic that everyone has answered speaks bolder in its count. Out of the two
+   places it has, it shows in none until a head of the canvas or the panel asks for it. */
+.toc {
+  display: none;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+.toc.in {
+  display: block;
+}
+.toc button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.5rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.toc button:hover {
+  background: var(--hover);
+}
+.toc span + span {
+  color: var(--mute);
+  white-space: nowrap;
+}
+.toc .full span + span {
+  color: var(--press);
+  font-weight: 700;
+}
+.toc.in {
+  font-size: 0.9375rem;
+  line-height: 1.4667;
+}
+.toc.in button {
+  min-height: 2.75rem;
+  padding: 0.375rem 0.5rem;
+}
+
+/* Filling the empty skills from the last time: the offer is a whole sentence, so its words
+   move to a second line rather than push past the screen. */
+.prev-fill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  align-items: flex-start;
+  text-align: left;
+  margin-bottom: 0.75rem;
+}
+.prev-fill .btn {
+  max-width: 100%;
+  padding-block: 0.4rem;
+  white-space: normal;
+  text-align: center;
+}
+
+/* A request to correct, and the note field of the lead. */
+.inp {
+  flex: 1 1 100%;
+  min-width: 0;
+  min-height: max(2.75rem, 44px);
+  field-sizing: content;
+  resize: vertical;
+  border: 1px solid var(--field);
+  border-radius: 0.6rem;
+  background: var(--card);
+  padding: 0.55rem 0.8rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  font: inherit;
+  color: inherit;
+}
+.inp[aria-invalid="true"] {
+  border: 2px solid var(--warn);
+}
+.correction-box {
+  display: block;
+}
+.correction-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.correction-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+  color: var(--ink);
+}
+.correction-row {
+  display: flex;
+  gap: 0.5rem 0.75rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.correction-row .inp {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* A wide page: the list of topics stands to the left of the canvas and sticks under the head,
+   scrolling inside itself; the «Темы» button needs no place in the head there. The numbers are
+   the accepted mockup's: the list is 16.5 rem wide, the way to the canvas is 1.5 rem. */
+@container page (min-width: 62rem) {
+  .h-topics {
+    display: none;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 16.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .cols > .toc {
+    display: block;
+    position: sticky;
+    top: calc(5.75rem + 1px);
+    max-height: calc(100vh - 11.5rem);
+    overflow: auto;
+    scrollbar-width: thin;
+    background: var(--bg);
+  }
+}
+
+/* Allow for the topic list taking up 18rem on a small laptop too. */
+@container page (max-width: 75rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) repeat(4, minmax(3.5rem, 4.75rem));
+  }
+  /* Move the other controls down before a long topic or skill breaks inside a word. */
+  .row .nm {
+    flex-wrap: wrap;
+  }
+  .row .nm > .nr {
+    min-width: min-content;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+}
+
+/* A phone: the name on its own line, values under it, every press at least 44 pixels. */
+@container page (max-width: 47.5rem) {
+  .shead .wrap {
+    padding-block: 0.35rem 0.4rem;
+  }
+  .hrow {
+    gap: 0.5rem;
+  }
+  .htitle {
+    font-size: 0.9375rem;
+  }
+  /* The room on a phone is read by the words, not by the screen: «Моя» and «Только» step out
+     and what is left opens the line in capital. */
+  .dk {
+    display: none;
+  }
+  .lt::first-letter {
+    text-transform: uppercase;
+  }
+  .sheet-count {
+    min-width: 5rem;
+    font-size: 0.8125rem;
+  }
+  .hacts {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  .hacts .btn {
+    flex: 1 1 auto;
+    min-height: max(44px, 2.5rem);
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .strip {
+    height: 0.625rem;
+    gap: 2px;
+    margin-top: 0.5rem;
+  }
+  .row .fold {
+    min-width: 44px;
+    justify-content: center;
+  }
+  /* The count keeps the right edge on a line of its own too, never the place under the arrow. */
+  .row .nm > .fold ~ .sub {
+    margin-left: auto;
+  }
+  .row .nr,
+  .row .no {
+    min-height: 44px;
+  }
+  .sheet-main.wrap {
+    padding-bottom: 12rem;
+  }
+  .row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 8px;
+    padding: 0 0.75rem 0.5rem;
+    scroll-margin: 9rem 0 9rem;
+  }
+  .row .nm {
+    grid-column: 1 / -1;
+    min-height: 2.5rem;
+  }
+  /* The name takes the room, the count stays whole, the refusal drops to a line of its own. */
+  .row .nm > .nr {
+    flex: 1 1 0;
+  }
+  .row .nm > .nr {
+    flex-basis: 44px;
+  }
+  .row .nm > .no {
+    margin-left: auto;
+  }
+  /* The line of the topic name is worth a whole phone width, so skills do not give an indent. */
+  .sk1 .nm {
+    padding-left: 0;
+  }
+  .sk1.sent {
+    padding-bottom: 0;
+  }
+
+  .sk1.sent .nm {
+    grid-column: auto;
+  }
+  .all:has(> .cfm) {
+    position: relative;
+    top: 0;
+  }
+  .all {
+    position: static;
+    border-radius: 0;
+  }
+  .k {
+    height: max(2.75rem, 44px);
+    font-size: min(0.875rem, 3.8vw);
+    padding-inline: 0;
+  }
+  .k.v0 {
+    font-size: min(0.8125rem, 3.4vw);
+  }
+  .sfoot .bar,
+  .sfoot .cfm {
+    justify-content: flex-start;
+    padding-inline: 0.75rem;
+  }
+  /* Nothing is changed yet: the promise to save gives its line to the buttons. */
+  .sfoot .save.idle {
+    display: none;
+  }
+  .sfoot .btn {
+    flex: 1 1 auto;
+    min-height: max(44px, 2.75rem);
+    padding-inline: 0.75rem;
+    font-size: min(0.875rem, 4.6vw);
+    white-space: normal;
+    line-height: 1.25rem;
+  }
+  .correction-row .btn {
+    flex: 1 1 auto;
+    max-width: 100%;
+    padding-block: 0.5rem;
+    white-space: normal;
+  }
+  /* The popover becomes a bottom sheet and scrolls inside itself. */
+  .pop.big {
+    left: 0 !important;
+    right: 0;
+    top: auto !important;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    /* Large text must not fill the screen: a press beside the sheet closes it. */
+    max-height: 85dvh;
+    border-radius: 0.8rem 0.8rem 0 0;
+  }
+}
+.pop.tip {
+  width: 26rem;
+  transform: none;
+  pointer-events: auto;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.skill-details {
+  background: var(--soft);
+  padding: 0.75rem 1rem;
+  overflow-wrap: anywhere;
+}
+.skill-details .inp {
+  min-width: 0;
+  width: 100%;
+}
+.explanation {
+  margin: 0 0 0.25rem;
+}
+
+/* The button of a head stands over the columns of the four levels and opens the dialog. */
+.mass {
+  grid-column: 2 / -1;
+  justify-self: end;
+  min-height: 44px;
+  font-weight: 700;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+  padding: 0 0.8rem;
+  cursor: pointer;
+  background: transparent;
+}
+.hd .mass {
+  font-size: 0.9375rem;
+}
+.hd {
+  position: relative;
+}
+.row > .cfm {
+  min-height: max-content;
+  justify-content: space-between;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  margin: 0;
+  padding: 0.25rem 1rem;
+  border-radius: inherit;
+}
+.row:has(> .cfm) > :not(.cfm) {
+  visibility: hidden;
+}
+
+.sent-note {
+  margin: 0.75rem 1rem;
+}
+.link.sent-link {
+  text-decoration: underline 1px;
+}
+.sent-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@container page (max-width: 47.5rem) {
+  .sheet-main:has(+ .sfoot a) {
+    padding-bottom: 18rem;
+  }
+  .sfoot .sent-link {
+    font-size: 0.875rem;
+  }
+  .past-sends summary {
+    min-height: 44px;
+    padding-block: max(0px, calc((44px - 1.5em) / 2));
+  }
+}
+
+.row > .cfm .btn {
+  min-height: 44px;
+}
+@container page (max-width: 47.5rem) {
+  .mass {
+    grid-column: 1/-1;
+    justify-self: stretch;
+  }
+
+  .row > .cfm {
+    padding: 0.2rem 0.4rem;
+    gap: 0.2rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* On short phones the fixed headers can cover a topic action after scrolling.
+   Keep the group row positioned for its confirmation, but let both rows scroll. */
+@media (max-width: 480px) and (max-height: 520px) {
+  .shead,
+  .all {
+    position: relative;
+    top: auto;
+  }
+  .row {
+    scroll-margin: 0;
+  }
+}

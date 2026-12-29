@@ -1,0 +1,54 @@
+/* A closed native select cannot wrap. Keep its picker, arrow and focus ring over the full label. */
+.pf-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pf-choice > select,
+.pf-choice > span {
+  grid-area: 1 / 1;
+}
+.pf-choice > select.btn {
+  min-width: 0;
+  height: auto;
+  align-self: stretch;
+  -webkit-text-fill-color: transparent;
+}
+/* The same arrow as in the other lists of the product; the press goes through it to the list. */
+.pf-choice > select.btn {
+  appearance: none;
+}
+.pf-choice::after {
+  content: "";
+  grid-area: 1 / 1;
+  place-self: center end;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: 0 1rem 0.2rem 0;
+  border: solid var(--ink);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  pointer-events: none;
+}
+.pf-choice option {
+  -webkit-text-fill-color: currentColor;
+}
+.pf-choice > span {
+  position: relative;
+  align-self: center;
+  padding: 0.375rem 2.25rem 0.375rem 0.75rem;
+  color: var(--ink);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+@container page (max-width: 47.5rem) {
+  .pf-choice > span {
+    font-size: max(16px, 1rem);
+  }
+}
+@container page (max-width: 18rem) {
+  .pf-choice > span {
+    padding-inline: 0.375rem 1rem;
+    font-size: 0.875rem;
+  }
+}

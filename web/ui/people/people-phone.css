@@ -1,0 +1,186 @@
+/* The list of people on a phone: the search with its two buttons in one line, and a person in two lines with one
+   small button. Everything else of a row waits on the card and in the analysis. */
+.pl-find,
+.pl-more,
+.pl-why,
+.pl-now,
+.pl-menu {
+  display: none;
+}
+.pl-find {
+  position: relative;
+  min-width: 0;
+}
+.pl-find.on {
+  display: flex;
+}
+.pl-find svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  translate: 0 -50%;
+  color: var(--mute);
+  pointer-events: none;
+}
+.pl-find input {
+  width: 100%;
+  min-width: 0;
+  height: max(2.75rem, 44px);
+  padding: 0 0.5rem 0 calc(20px + 0.75rem);
+  border: 1px solid var(--field);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+.pl-choices,
+.pl-choices label,
+.pl-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pl-choices {
+  gap: 1rem;
+}
+.pl-choices label {
+  gap: 0.5rem;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+.pl-choices .pl-select select {
+  max-width: none;
+}
+.pl-ways > * {
+  display: grid;
+  align-content: center;
+  gap: 0.125rem;
+  min-height: max(3.5rem, 44px);
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+.pl-ways small {
+  color: var(--mute);
+  font-weight: 400;
+}
+.pl-ways .danger {
+  color: var(--red-press);
+}
+@container page (max-width: 47.5rem) {
+  .pl-people .pl-bar {
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .pl-people .pl-find {
+    display: flex;
+    flex: 1 1 5rem;
+  }
+  .pl-people .pl-more,
+  .pl-people .pl-tools .btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: max(2.75rem, 44px);
+    height: max(2.75rem, 44px);
+    padding: 0;
+  }
+  .pl-people .pl-tools .btn {
+    font-size: 1.375rem;
+    line-height: 1;
+  }
+  .pl-people .pl-tools {
+    flex: none;
+    order: 1;
+  }
+  .pl-people .pl-why {
+    display: block;
+    flex: 1 1 100%;
+    order: 2;
+    overflow-wrap: anywhere;
+    color: var(--mute);
+    font-size: 0.875rem;
+  }
+  .pl-people .pl-form {
+    order: 3;
+  }
+  /* Still read aloud: the plus alone says nothing. */
+  .pl-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .pl-people .pl-row .pl-line {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    padding: 0.625rem 0.25rem 0.625rem 1rem;
+  }
+  .pl-people .pl-line > :not(.person, .pl-menu),
+  .pl-people .pl-detail {
+    display: none;
+  }
+  .pl-people .pl-line .person {
+    flex-wrap: nowrap;
+    max-width: 100%;
+  }
+  .pl-people .pl-line .person > span:last-child {
+    gap: 0.125rem;
+    min-width: 0;
+  }
+  /* A name longer than the line breaks rather than covers the button. */
+  .pl-people .pl-name {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+  .pl-people .pl-now {
+    display: block;
+    color: var(--mute);
+    font-size: 0.875rem;
+  }
+  .pl-people .pl-now.wait {
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .pl-people .pl-menu {
+    display: block;
+  }
+  .pl-menu > button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .pl-menu > button svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    stroke-width: 2.4;
+  }
+  /* The labels above the first row are gone, and their line with them. */
+  .pl-people .pl-labels + .pl-row {
+    border-top: 0;
+  }
+}
+/* Keep the short hint and both actions on one line when the text grows. */
+@container page (max-width: 21rem) {
+  .pl-people .pl-find {
+    flex-basis: max(2.75rem, 44px);
+  }
+  .pl-people .pl-more,
+  .pl-people .pl-tools .btn {
+    width: max(2rem, 44px);
+  }
+  .pl-people .pl-line .person > :first-child {
+    display: none;
+  }
+}
+@container page (max-width: 13rem) {
+  .pl-people .pl-bar {
+    margin-inline: -0.5rem;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "extends": "../standards/tsconfig-base.json",
+  "compilerOptions": {
+    // Node 26 and the browsers have the Set methods and iterator helpers, which ES2024 types lack.
+    "lib": ["ES2024", "ESNext.Collection", "ESNext.Iterator", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    // Next.js resolves its own subpaths, such as next/navigation, without a file extension.
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "skipLibCheck": true,
+    "incremental": true,
+    "tsBuildInfoFile": "../.artifacts/web.tsbuildinfo",
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowJs": false,
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}

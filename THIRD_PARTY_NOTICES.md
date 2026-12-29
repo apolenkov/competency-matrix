@@ -1,0 +1,691 @@
+# Dependency licenses
+
+The [MIT license](LICENSE) covers the project code. Dependencies keep their own licenses.
+This list covers packages installed from the lockfile, including development tools.
+Run `pnpm licenses list` to inspect your installation.
+
+## (MIT AND Zlib)
+
+- `pako` 1.0.11
+
+## (MIT OR GPL-3.0-or-later)
+
+- `jszip` 3.10.2
+
+## Apache-2.0
+
+- `@electric-sql/pglite` 0.4.3, 0.6.4
+- `@electric-sql/pglite-socket` 0.1.3
+- `@electric-sql/pglite-tools` 0.3.3
+- `@eslint/config-array` 0.23.7
+- `@eslint/config-helpers` 0.7.0
+- `@eslint/core` 1.2.1
+- `@eslint/object-schema` 3.0.5
+- `@eslint/plugin-kit` 0.7.3
+- `@humanfs/core` 0.19.2
+- `@humanfs/node` 0.16.8
+- `@humanfs/types` 0.15.0
+- `@humanwhocodes/module-importer` 1.0.1
+- `@humanwhocodes/retry` 0.4.3
+- `@img/sharp-darwin-arm64` 0.35.6
+- `@playwright/test` 1.66.1
+- `@prisma/adapter-pg` 7.10.1
+- `@prisma/client` 7.10.1
+- `@prisma/client-runtime-utils` 7.10.1
+- `@prisma/config` 7.10.1
+- `@prisma/debug` 7.2.0, 7.10.1
+- `@prisma/driver-adapter-utils` 7.2.0, 7.10.1
+- `@prisma/engines` 7.10.1
+- `@prisma/engines-version` 8.1.0-1.d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
+- `@prisma/fetch-engine` 7.10.1
+- `@prisma/get-platform` 7.2.0, 7.10.1
+- `@prisma/query-plan-executor` 7.2.0
+- `@prisma/streams-local` 0.1.11
+- `@prisma/studio-core` 0.33.0
+- `@swc/helpers` 0.5.24
+- `@typescript/typescript-darwin-arm64` 7.1.2
+- `aria-query` 5.3.2
+- `baseline-browser-mapping` 2.11.46
+- `crc-32` 1.2.2
+- `detect-libc` 2.1.2
+- `eslint-plugin-security` 4.2.1
+- `eslint-visitor-keys` 3.4.3, 5.0.1
+- `long` 5.3.2
+- `playwright` 1.66.1
+- `playwright-core` 1.66.1
+- `prisma` 7.10.1
+- `readdir-glob` 1.1.3
+- `sharp` 0.35.6
+- `typescript` 6.0.3, 7.1.2
+
+## BSD-2-Clause
+
+- `dotenv` 17.4.2
+- `entities` 8.1.0, 9.0.0
+- `eslint-scope` 9.1.3
+- `espree` 11.2.0
+- `esprima` 4.0.1
+- `estraverse` 5.3.0
+- `esutils` 2.0.3
+- `regjsparser` 0.13.4
+- `uri-js` 4.4.1
+
+## BSD-3-Clause
+
+- `deepmerge-ts` 8.0.2
+- `duplexer2` 0.1.4
+- `esquery` 1.7.0
+- `fast-uri` 3.1.9
+- `ieee754` 1.2.1
+- `is-immutable-type` 5.0.4
+- `smol-toml` 1.9.1
+- `source-map-js` 1.3.0
+- `ts-declaration-location` 1.0.7
+
+## BlueOak-1.0.0
+
+- `@isaacs/nonrecursive-glob-match` 1.1.10
+- `minimatch` 11.0.22
+- `sax` 2.0.0
+
+## CC-BY-4.0
+
+- `caniuse-lite` 1.0.30001835
+
+## CC-BY-SA-4.0
+
+- `@cspell/dict-en-common-misspellings` 2.2.10
+
+## CC0-1.0
+
+- `mdn-data` 2.38.1
+
+## EPL-2.0
+
+- `elkjs` 0.11.1
+
+## ISC
+
+- `@prisma/dev` 0.24.17
+- `cliui` 9.0.1
+- `conventional-changelog-angular` 9.4.0
+- `conventional-changelog-conventionalcommits` 10.4.1
+- `d3-array` 3.2.1, 3.2.4
+- `d3-color` 3.1.0
+- `d3-delaunay` 6.0.2
+- `d3-format` 3.1.0
+- `d3-geo` 3.1.0
+- `d3-interpolate` 3.0.1
+- `d3-path` 3.1.0, 3.1.1
+- `d3-scale` 4.0.2
+- `d3-shape` 3.2.0
+- `d3-time` 3.1.0
+- `d3-time-format` 4.1.0
+- `delaunator` 5.1.0
+- `electron-to-chromium` 1.5.514
+- `flatted` 3.6.1
+- `foreground-child` 3.3.1
+- `fs.realpath` 1.0.0
+- `get-caller-file` 2.0.5
+- `glob` 7.2.3
+- `glob-parent` 6.0.2
+- `globster` 1.0.2
+- `graceful-fs` 4.2.11
+- `inflight` 1.0.6
+- `inherits` 2.0.4
+- `ini` 4.1.1, 6.0.0
+- `internmap` 2.0.3
+- `isexe` 2.0.0
+- `knip` 6.57.0
+- `lru-cache` 5.1.1
+- `minimatch` 3.1.5, 5.1.9
+- `once` 1.4.0
+- `pg-int8` 1.0.1
+- `picocolors` 1.1.1
+- `saxes` 5.0.1
+- `semver` 6.3.2, 7.8.6
+- `signal-exit` 3.0.7, 4.1.0
+- `split2` 4.2.0
+- `unbash` 6.0.6
+- `walk-up-path` 4.0.0
+- `which` 2.0.2
+- `wrappy` 1.0.2
+- `y18n` 5.0.8
+- `yallist` 3.1.1
+- `yaml` 2.9.1
+- `yargs-parser` 22.0.0
+
+## LGPL-3.0-only
+
+- `@sonarsource/analyzer-commons-configurations` 2.31.0-5284
+- `eslint-plugin-sonarjs` 4.2.3
+
+## LGPL-3.0-or-later
+
+- `@img/sharp-libvips-darwin-arm64` 1.3.5
+
+## MIT
+
+- `@babel/code-frame` 7.29.20
+- `@babel/compat-data` 7.29.17
+- `@babel/core` 7.29.21
+- `@babel/generator` 7.29.21
+- `@babel/helper-compilation-targets` 7.29.17
+- `@babel/helper-globals` 7.29.17
+- `@babel/helper-module-imports` 7.29.17
+- `@babel/helper-module-transforms` 7.29.20
+- `@babel/helper-string-parser` 7.29.20
+- `@babel/helper-validator-identifier` 7.29.20
+- `@babel/helper-validator-option` 7.29.17
+- `@babel/helpers` 7.29.20
+- `@babel/parser` 7.29.21
+- `@babel/template` 7.29.17
+- `@babel/traverse` 7.29.20
+- `@babel/types` 7.29.20
+- `@cacheable/memory` 2.2.2
+- `@cacheable/utils` 2.5.2
+- `@commitlint/cli` 21.3.0
+- `@commitlint/config-conventional` 21.3.0
+- `@commitlint/config-validator` 21.3.0
+- `@commitlint/ensure` 21.3.0
+- `@commitlint/execute-rule` 21.0.1
+- `@commitlint/format` 21.3.0
+- `@commitlint/is-ignored` 21.3.0
+- `@commitlint/lint` 21.3.0
+- `@commitlint/load` 21.3.0
+- `@commitlint/message` 21.2.0
+- `@commitlint/parse` 21.3.0
+- `@commitlint/read` 21.3.0
+- `@commitlint/resolve-extends` 21.3.0
+- `@commitlint/rules` 21.3.0
+- `@commitlint/to-lines` 21.0.1
+- `@commitlint/top-level` 21.2.0
+- `@commitlint/types` 21.3.0
+- `@conventional-changelog/git-client` 3.2.0
+- `@conventional-changelog/template` 1.4.0
+- `@cspell/cspell-bundled-dicts` 10.7.0
+- `@cspell/cspell-json-reporter` 10.7.0
+- `@cspell/cspell-performance-monitor` 10.7.0
+- `@cspell/cspell-pipe` 10.7.0
+- `@cspell/cspell-resolver` 10.7.0
+- `@cspell/cspell-service-bus` 10.7.0
+- `@cspell/cspell-types` 10.7.0
+- `@cspell/cspell-worker` 10.7.0
+- `@cspell/dict-ada` 4.1.2
+- `@cspell/dict-al` 1.1.2
+- `@cspell/dict-aws` 4.0.18
+- `@cspell/dict-bash` 4.2.4
+- `@cspell/dict-companies` 3.2.15
+- `@cspell/dict-cpp` 7.2.3
+- `@cspell/dict-cryptocurrencies` 5.0.6
+- `@cspell/dict-csharp` 4.0.9
+- `@cspell/dict-css` 4.1.4
+- `@cspell/dict-dart` 2.3.3
+- `@cspell/dict-data-science` 2.0.18
+- `@cspell/dict-docker` 1.1.18
+- `@cspell/dict-dotnet` 5.0.17
+- `@cspell/dict-elixir` 4.0.9
+- `@cspell/dict-en-gb-mit` 3.1.35
+- `@cspell/dict-en_us` 4.4.46
+- `@cspell/dict-filetypes` 3.0.19
+- `@cspell/dict-flutter` 1.1.2
+- `@cspell/dict-fonts` 4.0.7
+- `@cspell/dict-fsharp` 1.1.2
+- `@cspell/dict-fullstack` 3.2.11
+- `@cspell/dict-gaming-terms` 1.1.5
+- `@cspell/dict-git` 3.1.4
+- `@cspell/dict-golang` 6.0.31
+- `@cspell/dict-google` 1.0.10
+- `@cspell/dict-haskell` 4.0.7
+- `@cspell/dict-html` 4.0.17
+- `@cspell/dict-html-symbol-entities` 4.0.6
+- `@cspell/dict-java` 5.0.13
+- `@cspell/dict-julia` 1.1.2
+- `@cspell/dict-k8s` 1.0.14
+- `@cspell/dict-kotlin` 1.1.2
+- `@cspell/dict-latex` 5.1.1
+- `@cspell/dict-lorem-ipsum` 4.0.6
+- `@cspell/dict-lua` 4.0.9
+- `@cspell/dict-makefile` 1.0.6
+- `@cspell/dict-markdown` 2.0.21
+- `@cspell/dict-monkeyc` 1.1.3
+- `@cspell/dict-node` 5.0.10
+- `@cspell/dict-npm` 5.2.62
+- `@cspell/dict-php` 4.1.4
+- `@cspell/dict-powershell` 5.0.18
+- `@cspell/dict-public-licenses` 2.0.18
+- `@cspell/dict-python` 4.5.5
+- `@cspell/dict-r` 2.1.2
+- `@cspell/dict-ruby` 5.1.5
+- `@cspell/dict-rust` 4.1.3
+- `@cspell/dict-scala` 5.0.12
+- `@cspell/dict-shell` 1.2.1
+- `@cspell/dict-software-terms` 5.4.16
+- `@cspell/dict-sql` 2.2.2
+- `@cspell/dict-svelte` 1.0.8
+- `@cspell/dict-swift` 2.0.7
+- `@cspell/dict-terraform` 1.1.5
+- `@cspell/dict-typescript` 3.2.4
+- `@cspell/dict-vue` 3.0.6
+- `@cspell/dict-zig` 1.0.1
+- `@cspell/dynamic-import` 10.7.0
+- `@cspell/filetypes` 10.7.0
+- `@cspell/rpc` 10.7.0
+- `@cspell/url` 10.7.0
+- `@eslint-community/eslint-utils` 4.10.1
+- `@eslint-community/regexpp` 4.12.4
+- `@eslint/css-tree` 4.1.5
+- `@eslint/js` 10.0.1
+- `@fast-csv/format` 4.3.5
+- `@fast-csv/parse` 4.3.6
+- `@img/colour` 1.1.0
+- `@jridgewell/gen-mapping` 0.3.13
+- `@jridgewell/remapping` 2.3.5
+- `@jridgewell/resolve-uri` 3.1.3
+- `@jridgewell/sourcemap-codec` 1.6.0
+- `@jridgewell/trace-mapping` 0.3.31
+- `@keyv/bigmap` 1.3.1
+- `@keyv/serialize` 1.1.1
+- `@ls-lint/ls-lint` 2.3.2
+- `@next/env` 16.5.3
+- `@next/safe-image-optimization` 0.0.5
+- `@next/safe-image-optimization-darwin-arm64` 0.0.5
+- `@next/swc-darwin-arm64` 16.5.3
+- `@node-saml/node-saml` 5.2.0
+- `@oxc-parser/binding-darwin-arm64` 0.162.0
+- `@oxc-project/types` 0.162.0
+- `@oxc-resolver/binding-darwin-arm64` 11.25.0
+- `@radix-ui/primitive` 1.1.3
+- `@radix-ui/react-compose-refs` 1.1.2
+- `@radix-ui/react-primitive` 2.1.3
+- `@radix-ui/react-slot` 1.2.3
+- `@radix-ui/react-toggle` 1.1.10
+- `@radix-ui/react-use-controllable-state` 1.2.2
+- `@radix-ui/react-use-effect-event` 0.0.2
+- `@radix-ui/react-use-layout-effect` 1.1.1
+- `@simple-libs/child-process-utils` 2.0.0
+- `@simple-libs/stream-utils` 2.0.0
+- `@standard-schema/spec` 1.1.0
+- `@streetsidesoftware/auto-resolve-map` 1.0.2
+- `@streetsidesoftware/unindent` 1.0.1
+- `@trpc/client` 11.37.2
+- `@trpc/server` 11.37.2
+- `@types/d3-array` 3.0.3
+- `@types/d3-color` 3.1.0
+- `@types/d3-delaunay` 6.0.1
+- `@types/d3-format` 3.0.1
+- `@types/d3-geo` 3.1.0
+- `@types/d3-interpolate` 3.0.1
+- `@types/d3-path` 3.1.1
+- `@types/d3-scale` 4.0.2
+- `@types/d3-shape` 3.1.7
+- `@types/d3-time` 3.0.0
+- `@types/d3-time-format` 2.1.0
+- `@types/estree` 1.0.11
+- `@types/geojson` 7946.0.16
+- `@types/json-schema` 7.0.15
+- `@types/lodash` 4.17.28
+- `@types/node` 14.18.63, 26.6.12
+- `@types/pg` 8.23.1
+- `@types/qs` 6.15.1
+- `@types/react` 19.3.4
+- `@types/react-dom` 19.3.0
+- `@types/xml-encryption` 1.2.4
+- `@types/xml2js` 0.4.14
+- `@typescript-eslint/eslint-plugin` 8.77.0
+- `@typescript-eslint/parser` 8.77.0
+- `@typescript-eslint/project-service` 8.77.0
+- `@typescript-eslint/scope-manager` 8.77.0
+- `@typescript-eslint/tsconfig-utils` 8.77.0
+- `@typescript-eslint/type-utils` 8.77.0
+- `@typescript-eslint/types` 8.77.0
+- `@typescript-eslint/typescript-estree` 8.77.0
+- `@typescript-eslint/utils` 8.77.0
+- `@typescript-eslint/visitor-keys` 8.77.0
+- `@visx/curve` 4.0.1-alpha.0
+- `@visx/event` 4.0.1-alpha.0
+- `@visx/grid` 4.0.1-alpha.0
+- `@visx/group` 4.0.1-alpha.0
+- `@visx/point` 4.0.1-alpha.0
+- `@visx/responsive` 4.0.1-alpha.0
+- `@visx/scale` 4.0.1-alpha.0
+- `@visx/shape` 4.0.1-alpha.0
+- `@xmldom/is-dom-node` 1.0.1
+- `@xmldom/xmldom` 0.8.15
+- `acorn` 8.19.0, 8.19.2
+- `acorn-jsx` 5.3.2
+- `acorn-jsx-walk` 2.0.0
+- `acorn-loose` 8.5.2
+- `acorn-walk` 8.3.5
+- `ajv` 6.15.0, 8.20.0
+- `ansi-regex` 6.6.0
+- `ansi-styles` 4.3.0, 6.2.3
+- `archiver` 5.3.2
+- `archiver-utils` 2.1.0, 3.0.4
+- `argue-cli` 3.2.0
+- `array-timsort` 1.0.3
+- `async` 3.2.6
+- `aws-ssl-profiles` 1.1.2
+- `balanced-match` 1.0.2, 4.0.4
+- `base64-js` 1.5.1
+- `better-result` 2.10.0
+- `bl` 4.1.0
+- `bluebird` 3.7.2
+- `brace-expansion` 1.1.21, 2.1.7, 5.1.6
+- `braces` 3.0.3
+- `browserslist` 4.30.0
+- `buffer` 5.7.1
+- `buffer-crc32` 0.2.13
+- `builtin-modules` 3.3.0, 5.5.0
+- `bytes` 3.1.2
+- `c12` 3.3.4
+- `cacheable` 2.6.0
+- `callsites` 3.1.0
+- `chalk` 4.1.2, 5.6.2, 6.0.1
+- `chalk-template` 1.1.3
+- `change-case` 5.4.4
+- `character-entities-html4` 2.1.0
+- `chokidar` 5.0.0
+- `ci-info` 4.5.0
+- `classnames` 2.5.1
+- `client-only` 0.0.1
+- `color-convert` 2.0.1
+- `color-name` 1.1.4
+- `commander` 15.1.0
+- `comment-json` 5.0.0
+- `compress-commons` 4.1.2
+- `concat-map` 0.0.1
+- `confbox` 0.2.4, 0.3.2
+- `conventional-commits-parser` 7.1.3
+- `convert-source-map` 2.0.0
+- `core-js-compat` 3.52.0
+- `core-util-is` 1.0.3
+- `cosmiconfig` 9.0.2
+- `crc32-stream` 4.0.3
+- `cross-spawn` 7.1.2
+- `cspell` 10.7.0
+- `cspell-config-lib` 10.7.0
+- `cspell-dictionary` 10.7.0
+- `cspell-gitignore` 10.7.0
+- `cspell-glob` 10.7.0
+- `cspell-grammar` 10.7.0
+- `cspell-io` 10.7.0
+- `cspell-lib` 10.7.0
+- `cspell-trie-lib` 10.7.0
+- `csstype` 3.2.4
+- `dayjs` 1.11.23
+- `debug` 4.4.3
+- `deep-is` 0.1.4
+- `defu` 6.1.7
+- `dependency-cruiser` 18.9.1
+- `destr` 2.0.5
+- `detect-indent` 7.0.2
+- `effect` 3.22.1
+- `emoji-regex` 10.6.0
+- `empathic` 2.0.0
+- `end-of-stream` 1.4.5
+- `enhanced-resolve` 5.27.2
+- `env-paths` 2.2.1, 3.0.0, 4.0.0
+- `error-ex` 1.3.4
+- `es-errors` 1.3.0
+- `es-toolkit` 1.53.1
+- `escalade` 3.2.0
+- `escape-html` 1.0.3
+- `escape-string-regexp` 4.0.0, 5.0.0
+- `eslint` 10.17.0
+- `eslint-config-prettier` 10.2.0
+- `eslint-node-test` 1.0.1
+- `eslint-plugin-functional` 10.0.1
+- `eslint-plugin-project-structure` 3.14.7
+- `eslint-plugin-react-hooks` 7.1.1
+- `eslint-plugin-simple-import-sort` 14.0.0
+- `eslint-plugin-unicorn` 81.0.2
+- `exceljs` 4.4.0
+- `exsolve` 1.3.1
+- `fast-check` 3.23.2
+- `fast-csv` 4.3.6
+- `fast-decode-uri-component` 1.0.1
+- `fast-deep-equal` 3.1.3
+- `fast-equals` 6.4.4
+- `fast-json-stable-stringify` 2.1.0
+- `fast-levenshtein` 2.0.6
+- `fast-querystring` 1.1.2
+- `fd-package-json` 2.0.0
+- `fdir` 6.5.0
+- `file-entry-cache` 11.1.7
+- `fill-range` 7.1.1
+- `find-my-way` 9.7.0
+- `find-up` 5.0.0
+- `find-up-simple` 1.0.1
+- `flat-cache` 6.1.25
+- `formatly` 0.12.3
+- `fs-constants` 1.0.0
+- `fs-extra` 11.3.1
+- `function-bind` 1.1.2
+- `functional-red-black-tree` 1.0.1
+- `generate-function` 2.3.1
+- `gensequence` 8.0.8
+- `gensync` 1.0.0-beta.2
+- `get-east-asian-width` 1.7.0
+- `get-port-please` 3.2.0
+- `get-tsconfig` 4.14.7
+- `giget` 3.3.2
+- `global-directory` 4.0.1, 5.0.0
+- `globals` 17.15.1
+- `grammex` 3.1.13
+- `graphmatch` 1.1.1
+- `has-flag` 4.0.0
+- `hashery` 1.5.1, 3.0.6
+- `hasown` 2.0.4
+- `hermes-estree` 0.25.1
+- `hermes-parser` 0.25.1
+- `hookified` 1.15.1, 3.3.1
+- `iconv-lite` 0.7.3
+- `identifier-regex` 1.1.0
+- `ignore` 5.3.2, 7.0.17, 7.0.18
+- `immediate` 3.0.6
+- `import-fresh` 3.3.1, 4.0.1
+- `import-meta-resolve` 4.2.0
+- `imurmurhash` 0.1.4
+- `indent-string` 5.0.0
+- `interpret` 3.1.1
+- `is-arrayish` 0.2.1
+- `is-builtin-module` 5.0.0
+- `is-core-module` 2.19.0
+- `is-extglob` 2.1.1
+- `is-glob` 4.0.3
+- `is-installed-globally` 1.0.1
+- `is-number` 7.0.0
+- `is-path-inside` 4.0.0
+- `is-plain-obj` 4.1.0
+- `is-property` 1.0.2
+- `is-safe-filename` 0.1.1
+- `isarray` 1.0.0
+- `jiti` 2.7.0
+- `js-tokens` 4.0.0
+- `js-yaml` 4.3.2, 5.6.1
+- `jscpd` 5.4.4
+- `jscpd-darwin-arm64` 5.4.4
+- `jsesc` 3.1.0
+- `json-parse-even-better-errors` 2.3.1
+- `json-schema-traverse` 0.4.1, 1.0.0
+- `json-stable-stringify-without-jsonify` 1.0.1
+- `json5` 2.2.3
+- `jsonfile` 6.2.1
+- `jsonschema` 1.5.0
+- `jsx-ast-utils-x` 0.1.0
+- `keyv` 5.6.0
+- `kleur` 3.0.3
+- `lazystream` 1.0.1
+- `lefthook` 2.3.3
+- `lefthook-darwin-arm64` 2.3.3
+- `levn` 0.4.1
+- `lie` 3.3.0
+- `lines-and-columns` 1.2.4
+- `locate-path` 6.0.0
+- `lodash` 4.18.1
+- `lodash.defaults` 4.2.0
+- `lodash.difference` 4.5.0
+- `lodash.escaperegexp` 4.1.2
+- `lodash.flatten` 4.4.0
+- `lodash.groupby` 4.6.0
+- `lodash.isboolean` 3.0.3
+- `lodash.isequal` 4.5.0
+- `lodash.isfunction` 3.0.9
+- `lodash.isnil` 4.0.0
+- `lodash.isplainobject` 4.0.6
+- `lodash.isundefined` 3.0.1
+- `lodash.merge` 4.6.2
+- `lodash.union` 4.6.0
+- `lodash.uniq` 4.5.0
+- `lru.min` 1.1.5
+- `micromatch` 4.0.8
+- `minimist` 1.2.8
+- `ms` 2.1.3
+- `mysql2` 3.25.0
+- `nanoid` 3.3.20
+- `natural-compare` 1.4.0
+- `next` 16.5.3
+- `node-int64` 0.4.0
+- `node-releases` 2.0.70
+- `normalize-path` 3.0.0
+- `ohash` 2.0.12
+- `optionator` 0.9.4
+- `oxc-parser` 0.162.0
+- `oxc-resolver` 11.25.0
+- `p-limit` 3.1.0
+- `p-locate` 5.0.0
+- `package-manager-detector` 1.10.0
+- `parent-module` 1.0.1
+- `parse-json` 5.2.0
+- `parse-standard-args` 0.3.0
+- `parse5` 8.1.1
+- `path-exists` 4.0.0
+- `path-is-absolute` 1.0.1
+- `path-key` 3.1.1
+- `path-parse` 1.0.7
+- `pathe` 2.0.3
+- `perfect-debounce` 2.1.0
+- `pg` 8.23.1
+- `pg-cloudflare` 1.4.1
+- `pg-connection-string` 2.14.1
+- `pg-pool` 3.14.0
+- `pg-protocol` 1.16.1
+- `pg-types` 2.2.0
+- `pglite-prisma-adapter` 0.7.2
+- `pgpass` 1.0.5
+- `picomatch` 2.3.2, 4.0.7
+- `pkg-types` 2.4.0
+- `pluralize` 8.0.0
+- `postcss` 8.5.23
+- `postgres-array` 2.0.0, 3.0.4
+- `postgres-bytea` 1.0.1
+- `postgres-date` 1.0.7
+- `postgres-interval` 1.2.0
+- `prelude-ls` 1.2.1
+- `prettier` 3.10.3
+- `process-nextick-args` 2.0.1
+- `prompts` 2.4.2
+- `proper-lockfile` 4.1.2
+- `punycode` 2.3.1
+- `pure-rand` 6.1.0
+- `qified` 0.13.4
+- `quote-js-string` 0.1.0
+- `rc9` 3.1.0
+- `react` 19.3.1
+- `react-dom` 19.3.1
+- `readable-stream` 2.3.8, 3.6.2
+- `readdirp` 5.1.1
+- `rechoir` 0.8.0
+- `refa` 0.12.1
+- `regexp-ast-analysis` 0.7.1
+- `regexp-tree` 0.1.27
+- `remeda` 2.33.4
+- `require-from-string` 2.0.2
+- `reserved-identifiers` 1.2.0
+- `resolve` 1.22.14
+- `resolve-from` 4.0.0, 5.0.0
+- `resolve-pkg-maps` 1.0.0
+- `ret` 0.5.1
+- `retry` 0.12.0
+- `safe-buffer` 5.1.2, 5.2.1
+- `safe-regex` 2.1.1
+- `safe-regex2` 5.1.2
+- `safer-buffer` 2.1.2
+- `scheduler` 0.28.0
+- `scslre` 0.3.0
+- `server-only` 0.0.1
+- `setimmediate` 1.0.5
+- `shebang-command` 2.0.0
+- `shebang-regex` 3.0.0
+- `sisteransi` 1.0.5
+- `sql-escaper` 1.10.5
+- `std-env` 3.10.0
+- `string-width` 7.2.0, 8.3.0
+- `string_decoder` 1.1.1, 1.3.0
+- `strip-ansi` 7.2.0
+- `strip-bom` 3.0.0
+- `strip-indent` 4.1.1
+- `strip-json-comments` 5.0.3
+- `styled-jsx` 5.1.6
+- `supports-color` 7.2.0
+- `supports-preserve-symlinks-flag` 1.0.0
+- `tapable` 2.3.6
+- `tar-stream` 2.2.0
+- `tinyexec` 1.3.1
+- `tinyglobby` 0.2.17
+- `tmp` 0.2.7
+- `to-regex-range` 5.0.1
+- `ts-api-utils` 2.5.0
+- `tsconfig-paths` 4.2.0
+- `tsconfig-paths-webpack-plugin` 4.2.0
+- `type-check` 0.4.0
+- `typescript-eslint` 8.77.0
+- `undici-types` 8.9.0
+- `universalify` 2.0.1
+- `unzipper` 0.12.5
+- `update-browserslist-db` 1.4.0
+- `util-deprecate` 1.0.2
+- `uuid` 11.1.1
+- `valibot` 1.4.2
+- `verkit` 0.5.0
+- `vscode-languageserver-textdocument` 1.0.16
+- `vscode-uri` 3.2.0
+- `watskeburt` 6.0.0
+- `word-wrap` 1.2.5
+- `wrap-ansi` 9.0.2
+- `xdg-basedir` 5.1.0
+- `xml-crypto` 6.4.0
+- `xml-encryption` 3.1.0
+- `xml2js` 0.6.2
+- `xmlbuilder` 11.0.1, 15.1.1
+- `xmlchars` 2.2.0
+- `xpath` 0.0.32, 0.0.33, 0.0.35
+- `xtend` 4.0.2
+- `yargs` 18.2.0
+- `yocto-queue` 0.1.0
+- `zeptomatch` 2.1.0
+- `zip-stream` 4.1.1
+- `zod` 4.6.7
+- `zod-validation-error` 4.0.2
+
+## MIT and ISC
+
+- `@visx/vendor` 4.0.0-alpha.0
+
+## PSF-2.0
+
+- `argparse` 3.0.5
+
+## Python-2.0
+
+- `argparse` 2.0.1
+
+## Unlicense
+
+- `postgres` 3.4.7
+- `robust-predicates` 3.0.3
+
+## WTFPL
+
+- `@cspell/dict-django` 4.1.8

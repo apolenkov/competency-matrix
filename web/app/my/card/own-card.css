@@ -1,0 +1,85 @@
+/* The personal card is independent of the administrator's person page. */
+.own-card {
+  container: own-card / inline-size;
+  inline-size: min(100%, 640px);
+  display: grid;
+  gap: 1.25rem;
+  padding: 1rem;
+}
+
+.own-card-name {
+  font-size: 1.6rem;
+  line-height: 1.2;
+  min-block-size: 1lh;
+  overflow-wrap: anywhere;
+}
+
+.own-card-position {
+  margin-top: 0.35rem;
+  line-height: 1.5;
+  min-block-size: 1lh;
+  overflow-wrap: anywhere;
+}
+
+.own-card-facts {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.own-card-fact {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.own-card-caption,
+.own-card-value {
+  margin: 0;
+  min-inline-size: 0;
+  min-block-size: 1lh;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.own-card-value {
+  font-weight: 600;
+}
+
+/* Keep the grade and each address part together when they fit. */
+.own-card-grade,
+.own-card-email-part {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* A container query in rem also responds to enlarged text, not just the viewport. */
+@container own-card (max-width: 28rem) {
+  .sk .own-card-position {
+    min-block-size: 2lh;
+  }
+
+  .own-card-fact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+}
+
+/* Reserve the identity and mail lines in the loading card at narrow effective widths. */
+@container own-card (max-width: 15rem) {
+  /* Leave room for a patronymic without making the name smaller than the body text. */
+  .own-card-name {
+    font-size: clamp(1rem, 11cqi, 1.6rem);
+  }
+
+  .sk .own-card-name,
+  .sk .own-card-fact:first-child .own-card-value {
+    min-block-size: 2lh;
+  }
+
+  .sk .own-card-position {
+    min-block-size: 3lh;
+  }
+}

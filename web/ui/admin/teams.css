@@ -1,0 +1,216 @@
+/* The teams one under another in the look of the list of people: people.css draws the table, here is
+   what a team adds to it. The tools and the confirm line also serve the card of a person. */
+
+.tm-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.tm-ask {
+  flex: 1 1 100%;
+  color: var(--warn);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.tm-top {
+  flex-wrap: wrap;
+}
+
+.tm-team {
+  scroll-margin-top: 1rem;
+}
+
+.tm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.tm-team .tm-head h2 {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 0;
+}
+
+.tm-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+/* A list with its word beside it; on a phone the list takes the rest of the line. */
+.tm-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.tm-line .tm-pick,
+.tm-line .pl-select {
+  width: 100%;
+}
+
+.tm-line .tm-pick .pl-select select {
+  max-width: none;
+}
+
+/* Over the column the word stands in the line of labels; a phone has no such line. */
+.tm-cap {
+  display: none;
+}
+
+.tm-team .tm-line,
+.tm-team .tm-labels {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+.tm-team .tm-line {
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+/* The sign of the lead stands beside the name, so the row keeps the height of the others. */
+.tm-team .tm-line .person > .tm-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+
+.tm-role {
+  font-size: 0.875rem;
+}
+
+.tm-stay {
+  color: var(--mute);
+  font-size: 0.8125rem;
+}
+
+.tm-empty,
+.tm-foot,
+.tm-under {
+  padding: 0.5rem 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.tm-empty {
+  padding-block: 1rem;
+  color: var(--mute);
+}
+
+.tm-under {
+  padding-block: 1rem;
+}
+
+.tm-under .cfm {
+  margin: 0;
+}
+
+/* The form of a new person at the end of a team stands inside its card, not as a card of its own. */
+.tm-team > .pl-form.card {
+  border-width: 1px 0 0;
+  border-radius: 0 0 var(--r) var(--r);
+}
+
+.pl-page .pl-form .pl-select select {
+  max-width: none;
+}
+
+.tm-list {
+  display: grid;
+  max-width: 24rem;
+  max-height: 20rem;
+  overflow-y: auto;
+  gap: 0.15rem;
+  border: 1px solid var(--field);
+  border-radius: 0.5rem;
+  padding: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.tm-list .sub {
+  padding: 0.3rem 0.6rem;
+}
+
+.tm-item {
+  min-height: 44px;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.5rem;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+/* The last line is not a person of the list: it opens the form of a new one. */
+.tm-item:last-child {
+  color: var(--pri);
+  font-weight: 600;
+}
+
+.tm-item:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.tm-item:disabled {
+  color: var(--mute);
+  cursor: not-allowed;
+}
+
+@container page (max-width: 60rem) {
+  .tm-head,
+  .tm-empty,
+  .tm-foot,
+  .tm-under {
+    padding-inline: 1rem;
+  }
+}
+
+/* A phone and a large text: the row folds into lines, the list of teams gets its word back. */
+@container page (max-width: 47.5rem) {
+  .tm-team .tm-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding-block: 0.75rem;
+  }
+
+  .tm-team .tm-line .person {
+    flex-wrap: nowrap;
+  }
+
+  .tm-team .tm-line .nm {
+    overflow-wrap: break-word;
+  }
+
+  .tm-team .tm-head h2 {
+    flex-basis: 100%;
+  }
+
+  /* A name of a person is not cut by the arrow with a large text; the field still reads from 16 px. */
+  .tm-team .tm-pick .pl-select select {
+    max-width: none;
+    padding-right: 36px;
+    font-size: max(16px, 0.875rem);
+  }
+
+  .tm-head .tm-pick {
+    flex: 1 1 100%;
+  }
+
+  .tm-pick .pl-select {
+    flex: 1 1 10rem;
+  }
+
+  .tm-cap {
+    display: inline;
+  }
+}

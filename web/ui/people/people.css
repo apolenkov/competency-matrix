@@ -1,0 +1,385 @@
+.pl-empty {
+  padding: 1rem 1.25rem;
+  color: var(--mute);
+}
+
+.pl-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.pl-tools .btn {
+  gap: 0.3em;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.pl-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem 1rem;
+  flex-basis: 100%;
+}
+.pl-form .btn {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.pl-form label {
+  display: flex;
+  flex: 0 1 18rem;
+  min-width: 0;
+  max-width: 100%;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.pl-form input {
+  width: 100%;
+  min-width: 0;
+  height: max(2.75rem, 44px);
+  padding: 0 0.75rem;
+  border: 1px solid var(--field);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 400;
+}
+.pl-page,
+.pl-roles,
+.pl-detail,
+.pl-growth,
+.pl-extra,
+.pl-line .person > span:last-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.pl-page,
+.pl-detail,
+.pl-extra {
+  gap: 1rem;
+}
+.pl-bar,
+.pl-switch,
+.pl-filters,
+.pl-filters label,
+.pl-group h2,
+.pl-products {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.pl-bar,
+.pl-filters,
+.pl-group h2 {
+  gap: 1rem;
+}
+.pl-filters label {
+  font-size: 0.875rem;
+  color: var(--mute);
+}
+.pl-select {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.pl-select select {
+  appearance: none;
+  width: 100%;
+  min-height: max(2.75rem, 44px);
+  min-width: 0;
+  max-width: 15rem;
+  border: 1px solid var(--field);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0 calc(1.5rem + 16px) 0 0.5rem;
+}
+/* The arrow stands 12 px inside the frame and lets the press through to the list. */
+.pl-select svg {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.pl-group h2,
+.pl-detail,
+.pl-line {
+  padding: 1rem 1.25rem;
+}
+.pl-group h2 {
+  align-items: baseline;
+}
+.pl-group {
+  overflow-wrap: break-word;
+}
+.pl-line {
+  width: 100%;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.5fr) minmax(0, 1fr) 9.5rem;
+  align-items: center;
+  justify-items: start;
+  text-align: left;
+  scroll-margin-block: 5rem;
+}
+.pl-line > *,
+.pl-products .tag {
+  min-width: 0;
+  max-width: 100%;
+}
+.pl-line .person .sub:empty {
+  display: none;
+}
+.pl-roles {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.pl-roles .sub {
+  font-weight: 400;
+}
+.pl-row,
+.pl-labels {
+  border-top: 1px solid var(--line);
+}
+.pl-labels:first-child {
+  border-top: 0;
+}
+.pl-labels {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--mute);
+}
+.pl-row .pl-line {
+  position: relative;
+}
+.pl-row .pl-line:hover,
+.pl-row .pl-line:has([aria-expanded="true"]) {
+  background: var(--hover);
+}
+.pl-group > :last-child .pl-line:has([aria-expanded="false"]) {
+  border-radius: 0 0 var(--r) var(--r);
+}
+.pl-line > .pl-states {
+  grid-area: 1 / 4;
+}
+/* The two halves of the state stand one under another, clear of the arrow. */
+.pl-states {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+/* The arrow shares the last column with the state; its press area covers the line under the name. */
+.pl-open {
+  display: grid;
+  grid-area: 1 / 4;
+  place-items: center;
+  justify-self: end;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.4rem;
+  color: var(--mute);
+}
+.pl-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.pl-open[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+.pl-name {
+  position: relative;
+  z-index: 1;
+  color: inherit;
+  text-decoration: none;
+}
+.pl-name:hover {
+  text-decoration: underline 1px;
+}
+.pl-detail {
+  background: var(--soft);
+  border-top: 1px dashed var(--field);
+}
+.pl-growth {
+  font-size: 0.875rem;
+}
+/* The two ratings one under another: the names, the bars and the points stand in columns. */
+.pl-sides {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+.pl-side {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) 8rem;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  font-size: 0.875rem;
+}
+@container page (max-width: 30rem) {
+  /* The name takes the whole line, the bar and the points stand under it. */
+  .pl-side {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pl-side > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+.pl-growth + .pl-growth {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.pl-extra {
+  display: none;
+}
+.pl-detail .ad-actions {
+  gap: 1rem;
+}
+@container page (max-width:60rem) {
+  .pl-line,
+  .pl-detail,
+  .pl-group h2 {
+    padding: 1rem;
+  }
+  .pl-line {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.4fr) minmax(0, 1fr) 8.5rem;
+  }
+  .pl-line .person {
+    flex-wrap: wrap;
+  }
+  .pl-open {
+    margin-right: -1rem;
+  }
+  .pl-tools {
+    margin-left: 0;
+  }
+}
+@container page (max-width:47.5rem) {
+  .pl-bar {
+    padding: 1rem;
+  }
+  .pl-switch,
+  .pl-filters {
+    display: none;
+  }
+  .pl-tools .btn {
+    padding-block: max(0.5rem, 8px);
+  }
+  .pl-select select {
+    max-width: none;
+  }
+  .pl-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .pl-line .person {
+    grid-area: 1 / 1;
+    max-width: calc(100% - 44px);
+  }
+  .pl-line > .pl-states {
+    grid-area: auto;
+    flex-flow: row wrap;
+  }
+  .pl-open {
+    grid-area: 1 / 1;
+    width: 44px;
+    height: 44px;
+    margin: -8px -10px 0 0;
+    padding-top: 8px;
+  }
+  /* The room for a finger lies over the paddings of the line: its height stays the same. */
+  .pl-name {
+    display: inline-block;
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+  .pl-labels,
+  .pl-line .pl-products,
+  .pl-line .person .sub {
+    display: none;
+  }
+  .pl-extra {
+    display: grid;
+  }
+  .pl-detail .link {
+    white-space: normal;
+  }
+}
+@container page (max-width:21rem) {
+  /* The name of the app cannot shrink below its longest word: close the gaps so that
+     the menu button keeps the same margin as the name does. */
+  body:has(.pl-page) .top,
+  body:has(.pl-page) .burger {
+    gap: 0.25rem;
+  }
+  .pl-group .nm {
+    overflow-wrap: normal;
+  }
+  .pl-line .person {
+    flex-wrap: wrap;
+  }
+  .pl-group .tag {
+    white-space: normal;
+  }
+}
+.pl-page .ad-alert:empty {
+  display: none;
+}
+.pl-detail .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.pl-skills details {
+  margin-top: 0.5rem;
+}
+.pl-skills summary {
+  cursor: pointer;
+  color: var(--ink);
+  min-height: 44px;
+  line-height: 2.75rem;
+}
+body:has(.pl-page) .tabs {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.pl-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+}
+/* Center the state and arrow across both the facts and the action row. */
+@container page (47.5rem < width < 65rem) {
+  .pl-line > .pl-states,
+  .pl-open {
+    grid-row: 1 / 3;
+  }
+  .pl-actions {
+    grid-column: 1 / 4;
+  }
+}
+@container page (min-width: 65rem) {
+  .pl-line {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.65fr) minmax(0, 1fr) 9.5rem 14rem;
+  }
+  .pl-actions {
+    grid-column: 5;
+    justify-self: end;
+  }
+}

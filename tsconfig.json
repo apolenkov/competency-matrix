@@ -1,0 +1,17 @@
+{
+  "extends": "./standards/tsconfig-base.json",
+  "compilerOptions": {
+    // eslint-plugin-project-structure declarations do not pass the strict check; we do not edit them.
+    "skipLibCheck": true,
+    "types": ["node"],
+    // Node 26 has the Set methods; the ES2024 types of the shared standard do not declare them yet.
+    "lib": ["ES2024", "ESNext.Collection"]
+  },
+  "include": [
+    "src/**/*.ts",
+    ".dependency-cruiser.ts",
+    "eslint.config.ts",
+    "knip.ts",
+    "standards/**/*.ts"
+  ]
+}

@@ -1,0 +1,11 @@
+# Names of this repository; the shared part is standards/ls-lint.yml.
+ls:
+  web/prisma/migrations:
+    .dir: regex:migrations | regex:0001_init
+
+ignore:
+  # Local output of the builds and of the tests.
+  - .artifacts
+  - web/.next
+  - web/generated
+  - exports

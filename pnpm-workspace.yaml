@@ -1,0 +1,65 @@
+# Versions published less than a week ago (10080 minutes) are not installed: a hijacked release is usually found sooner.
+# An urgent security fix: name the package with its version below, with the reason.
+minimumReleaseAge: 10080
+# Installed before this rule. All of them are older than a week from 30.12.2026: delete the list then.
+minimumReleaseAgeExclude:
+  - "@babel/core@7.29.21"
+  - "@babel/generator@7.29.21"
+  - "@babel/parser@7.29.21"
+  - "@cacheable/memory@2.2.2"
+  - "@cacheable/utils@2.5.2"
+  - "@electric-sql/pglite@0.6.4"
+  - "@isaacs/nonrecursive-glob-match@1.1.10"
+  - "@playwright/test@1.66.1"
+  - "@trpc/client@11.37.2"
+  - "@trpc/server@11.37.2"
+  - "@typescript-eslint/project-service@8.77.0"
+  - "@typescript-eslint/scope-manager@8.77.0"
+  - "@typescript-eslint/tsconfig-utils@8.77.0"
+  - "@typescript-eslint/type-utils@8.77.0"
+  - "@typescript-eslint/types@8.77.0"
+  - "@typescript-eslint/typescript-estree@8.77.0"
+  - "@typescript-eslint/utils@8.77.0"
+  - "@typescript-eslint/visitor-keys@8.77.0"
+  - "argparse@3.0.5"
+  - "baseline-browser-mapping@2.11.46"
+  - "brace-expansion@5.1.6"
+  - "browserslist@4.30.0"
+  - "cacheable@2.6.0"
+  - "caniuse-lite@1.0.30001835"
+  - "core-js-compat@3.52.0"
+  - "electron-to-chromium@1.5.514"
+  - "file-entry-cache@11.1.7"
+  - "flat-cache@6.1.25"
+  - "globals@17.15.1"
+  - "globster@1.0.2"
+  - "hookified@3.3.1"
+  - "js-yaml@5.6.1"
+  - "jscpd-darwin-arm64@5.4.4"
+  - "jscpd-darwin-x64@5.4.4"
+  - "jscpd-linux-arm64-gnu@5.4.4"
+  - "jscpd-linux-arm64-musl@5.4.4"
+  - "jscpd-linux-x64-gnu@5.4.4"
+  - "jscpd-linux-x64-musl@5.4.4"
+  - "jscpd-windows-arm64-msvc@5.4.4"
+  - "jscpd-windows-x64-msvc@5.4.4"
+  - "jscpd@5.4.4"
+  - "minimatch@11.0.22"
+  - "node-releases@2.0.70"
+  - "playwright-core@1.66.1"
+  - "playwright@1.66.1"
+  - "qified@0.13.4"
+  - "sax@2.0.0"
+allowBuilds:
+  "@prisma/engines": true
+  lefthook: true
+  prisma: true
+overrides:
+  deepmerge-ts: 8.0.2
+  effect: 3.22.1
+  es-toolkit: 1.53.1
+  mysql2: 3.25.0
+  unzipper: 0.12.5
+  "ajv>fast-uri": 3.1.9
+  "semver@7.8.5": 7.8.6
+  "exceljs>uuid": 11.1.1

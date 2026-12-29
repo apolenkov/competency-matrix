@@ -1,0 +1,566 @@
+/* First page after the mockup the owner approved: sizes, spaces and colors are
+   taken from the mockup's app.css figure by figure. Everything stands under .land and reads its
+   colors from the variables below, so the page does not depend on the colors of other screens. */
+
+.land {
+  /* The tokens of the merged branch, kept here for the whole landing. */
+  --pri: #233645;
+  --well: #33495b;
+  --red: #d6102a;
+  --red-press: #b00d22;
+  --mute: #5a626d;
+  --line: #e1e4e8;
+  --card: #fff;
+  --soft: #eef1f4;
+  /* Ink and lines of the card, and the fills of the picture. */
+  --lc-ink: #1c2a36;
+  --lc-fld: #768290;
+  --lc-bad: #a50c20;
+  --lc-on: #d3dbe2;
+  --lc-c0: #2b4152;
+  --lc-c0-line: #4d6477;
+  --lc-c1: #5f7488;
+  --lc-c2: #a9b8c5;
+  --lc-cg: #ff5a6e;
+  --lc-mk: #ff8a99;
+  /* The mockup is drawn in system-ui; where it is not loaded the app reads Onest. */
+  --lc-font: system-ui, Onest, "Segoe UI", Arial, sans-serif;
+
+  min-height: 100vh;
+  background: var(--pri);
+  color: #fff;
+  font-family: var(--lc-font);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4667;
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.land button,
+.land input {
+  font: inherit;
+  color: inherit;
+}
+.land button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-align: inherit;
+  padding: 0;
+}
+.land p,
+.land h1,
+.land h2 {
+  margin: 0;
+}
+.land :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.land .lc-card :focus-visible {
+  outline-color: var(--pri);
+}
+.land .lc-i {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Buttons of the mockup: the white outline ones and the red main one. */
+.land .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--pri);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--pri);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.12s;
+}
+.land .btn:hover {
+  background: var(--soft);
+}
+.land .btn.lc-main {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.land .btn.lc-main:hover {
+  background: var(--red-press);
+}
+
+.lc-wrap {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Head of the page. */
+.lc-top {
+  background: var(--pri);
+  border-bottom: 1px solid var(--well);
+}
+.lc-top .lc-wrap {
+  display: flex;
+  align-items: stretch;
+  height: 3.5rem;
+}
+.lc-brand {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+}
+
+/* The first screen: the title and the picture on the left, the card on the right. */
+.lc-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25rem;
+  grid-template-areas:
+    "h f"
+    "r f";
+  grid-template-rows: auto 1fr;
+  column-gap: 4rem;
+  padding-top: 2.75rem;
+  padding-bottom: 2rem;
+}
+.lc-hero h1 {
+  grid-area: h;
+  font-size: 2.75rem;
+  line-height: 3.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.lc-rest {
+  grid-area: r;
+  min-width: 0;
+}
+
+@container page (min-width: 62.01em) {
+  .lc-hero h1 span {
+    display: block;
+  }
+}
+
+.land .lc-lead {
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
+  color: var(--lc-on);
+  margin: 0.75rem 0 1rem;
+  max-width: 40rem;
+}
+
+/* The card of sign-in. */
+.lc-card {
+  container-type: inline-size;
+  grid-area: f;
+  align-self: start;
+  background: var(--card);
+  color: var(--lc-ink);
+  border-radius: 0.75rem;
+  padding: 1.75rem;
+}
+.lc-card h1,
+.lc-card h2 {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+/* The one small list of the training mode; the work mode has no such block at all. */
+.lc-train {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--mute);
+}
+.lc-train select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--lc-fld);
+  border-radius: 0.5rem;
+  background: var(--soft);
+  color: var(--lc-ink);
+  font: inherit;
+  font-weight: 600;
+}
+/* Where the browser can, the opened list is drawn by the page, in its letters and with room for a finger. */
+@supports (appearance: base-select) {
+  .lc-train select,
+  .lc-train select::picker(select) {
+    appearance: base-select;
+  }
+  .lc-train select {
+    align-items: center;
+  }
+  .lc-train select::picker(select) {
+    max-width: anchor-size(width);
+    border: 1px solid var(--lc-fld);
+    border-radius: 0.5rem;
+    background: var(--card);
+    color: var(--lc-ink);
+  }
+  .lc-train option {
+    white-space: normal;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.75rem;
+  }
+  .lc-train option:hover,
+  .lc-train option:focus-visible {
+    background: var(--soft);
+  }
+}
+.lc-f label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+.lc-box {
+  position: relative;
+}
+.lc-box input {
+  width: 100%;
+  height: 3rem;
+  border: 1px solid var(--lc-fld);
+  border-radius: 0.5rem;
+  padding: 0 0.75rem;
+  background: #fff;
+  font-size: 1rem;
+}
+.lc-box .lc-pw {
+  padding-right: 3.25rem;
+}
+.lc-box input[aria-invalid="true"] {
+  border-color: var(--lc-bad);
+  box-shadow: inset 0 0 0 1px var(--lc-bad);
+}
+.lc-eye {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+  border-radius: 0.5rem;
+}
+/* The place of the error stands from the start: the password answers about the whole pair, so room for two
+   lines is kept even while the line is empty, and nothing ever moves. */
+.lc-err {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  min-height: 1.75rem;
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--lc-bad);
+  font-weight: 600;
+}
+.lc-err .lc-i {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.lc-err.lc-tall {
+  min-height: 3.25rem;
+}
+@container (max-width: 16rem) {
+  .lc-err.lc-tall {
+    min-height: 5.5rem;
+  }
+}
+.lc-card .lc-main {
+  width: 100%;
+  min-height: 3rem;
+  font-size: 1rem;
+}
+.lc-card .lc-sso {
+  width: 100%;
+  margin-top: 0.75rem;
+}
+.lc-card .lc-foot {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--mute);
+  margin-top: 1rem;
+}
+/* The words of the page of a one-time link; the card stands alone there, without the picture. */
+.lc-card .lc-note {
+  margin-bottom: 1rem;
+}
+.lc-card .lc-note:last-child {
+  margin-bottom: 0;
+}
+.lc-alone {
+  display: grid;
+  justify-items: center;
+  padding-top: 2.75rem;
+  padding-bottom: 2rem;
+}
+.lc-alone .lc-card {
+  grid-area: auto;
+  width: 100%;
+  max-width: 25rem;
+}
+.lc-alone h1 {
+  white-space: normal;
+}
+.lc-spin {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #ffffff66;
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: lc-spin 0.8s linear infinite;
+}
+@keyframes lc-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* The picture of skills. */
+/* The switch of months and the caption: at 360 px the caption takes the room left of the buttons, and with
+   large text, when that room is too narrow, the buttons go to a line of their own. */
+.lc-hovrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+.lc-hov {
+  flex: 1 1 8rem;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  font-size: 0.875rem;
+  color: #fff;
+  font-weight: 600;
+  min-width: 0;
+}
+.lc-when {
+  display: inline-flex;
+  border: 1px solid #7d8d9b;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  flex: none;
+}
+.lc-when button {
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  font-weight: 600;
+  color: #fff;
+}
+.lc-when button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--pri);
+}
+.lc-city {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.lc-c {
+  transition:
+    fill 0.35s,
+    stroke 0.35s;
+}
+.lc-c0 {
+  fill: var(--lc-c0);
+  stroke: var(--lc-c0-line);
+}
+.lc-c1 {
+  fill: var(--lc-c1);
+}
+.lc-c2 {
+  fill: var(--lc-c2);
+}
+.lc-c3 {
+  fill: #fff;
+}
+.lc-cg {
+  fill: var(--lc-cg);
+}
+/* In June the grown cells stand on their old levels and the notes fade away. */
+.lc-june .lc-cg {
+  fill: var(--lc-c0);
+  stroke: var(--lc-c0-line);
+}
+.lc-june .lc-cg.lc-g1 {
+  fill: var(--lc-c1);
+  stroke: none;
+}
+.lc-june .lc-cg.lc-g2 {
+  fill: var(--lc-c2);
+  stroke: none;
+}
+.lc-city g:hover .lc-c {
+  opacity: 0.75;
+}
+.lc-ground {
+  display: flex;
+  margin-top: 0.5rem;
+  border-top: 1px solid #5f7488;
+  padding-top: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--lc-on);
+  font-weight: 600;
+}
+.lc-under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.125rem;
+  font-size: 0.8125rem;
+  color: var(--lc-on);
+  margin-top: 0.75rem;
+}
+.lc-under i {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  margin-right: 0.4rem;
+  box-shadow: inset 0 0 0 1px #7d8d9b;
+}
+.lc-mk {
+  transition: opacity 0.4s 0.5s;
+}
+.lc-mk path {
+  fill: none;
+  stroke: var(--lc-mk);
+  stroke-width: 1.25;
+}
+.lc-mk text {
+  fill: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+.lc-mk .lc-mn {
+  font-weight: 700;
+}
+.lc-june .lc-mk {
+  opacity: 0;
+}
+/* On phones the notes become a list under the picture. */
+.lc-ml {
+  display: none;
+}
+.lc-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+  color: var(--lc-on);
+}
+.lc-steps b {
+  display: block;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+/* A narrow screen: one column, the form is read before the picture. */
+@container page (max-width: 62em) {
+  .lc-top .lc-wrap {
+    height: auto;
+    min-height: 3.5rem;
+  }
+  .lc-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "h"
+      "f"
+      "r";
+    padding-top: 1rem;
+  }
+  .lc-hero h1 {
+    font-size: 1.625rem;
+    line-height: 1.875rem;
+    margin-bottom: 1rem;
+  }
+  .lc-card {
+    padding: 1rem;
+    align-self: stretch;
+    max-width: 32rem;
+    width: 100%;
+  }
+  .lc-alone {
+    padding-top: 1rem;
+  }
+  .land .lc-lead {
+    margin-top: 1.5rem;
+  }
+}
+
+@container page (max-width: 47em) {
+  .lc-brand {
+    white-space: normal;
+  }
+  .land .btn {
+    white-space: normal;
+    line-height: 1.25rem;
+    text-align: center;
+  }
+  .lc-ground {
+    display: none;
+  }
+  .lc-mk {
+    display: none;
+  }
+  .lc-ml {
+    display: grid;
+    list-style: none;
+    gap: 0.125rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    font-size: 0.8125rem;
+    color: var(--lc-on);
+  }
+  .lc-ml b {
+    color: #fff;
+  }
+  .lc-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+}
+
+@container page (max-width: 20em) {
+  .lc-steps,
+  .lc-under {
+    font-size: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .land * {
+    transition: none !important;
+    animation-duration: 2s !important;
+  }
+}

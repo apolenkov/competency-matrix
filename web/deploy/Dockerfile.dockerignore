@@ -1,0 +1,16 @@
+# Only what the build needs; books with ratings and local databases never get into the image.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!standards/tsconfig-base.json
+!data
+!src
+!web
+web/.next
+web/generated
+web/deploy
+web/e2e
+**/*.test.ts
+**/*.xlsx
+**/.env*

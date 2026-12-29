@@ -1,0 +1,36 @@
+version: 2
+multi-ecosystem-groups:
+  maintenance:
+    schedule:
+      interval: "cron"
+      cronjob: "0 6 1 * *"
+      timezone: "UTC"
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: "maintenance"
+    # The same week as minimumReleaseAge in pnpm-workspace.yaml: a younger version would not install.
+    cooldown:
+      default-days: 7
+    ignore:
+      # prisma 8 has no stable @prisma/client 8 yet. The packages move to a new major together, by hand.
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint accepts typescript below 6.1.0. Raise the limit together with it.
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
+    groups:
+      # Security updates do not wait for the week: they come at once, in one pull request.
+      security-updates:
+        applies-to: security-updates
+        patterns: ["*"]
+  # The base image of web/deploy/Dockerfile.
+  - package-ecosystem: "docker"
+    directory: "/web/deploy"
+    patterns: ["*"]
+    multi-ecosystem-group: "maintenance"
+    cooldown:
+      default-days: 7
