@@ -1,5 +1,5 @@
 # The build context is the root of the repository: the application takes the calculation from src/ and data/.
-FROM node:26.13.0-alpine@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS builder
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder
 RUN npm install --global pnpm@12.10.1
 WORKDIR /app
 ENV CI=true NEXT_TELEMETRY_DISABLED=1 NEXT_STANDALONE=true
@@ -15,7 +15,7 @@ FROM builder AS migrate
 USER node
 CMD ["sh", "-c", "node web/server/setup/check-mode.ts && node_modules/.bin/prisma migrate deploy --config web/prisma.config.ts && node web/server/setup/prepare.ts"]
 
-FROM node:26.13.0-alpine@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS app
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS app
 WORKDIR /app
 # The code belongs to root: the server runs as another user and cannot change it.
 COPY --from=builder /app/web/.next/standalone ./
