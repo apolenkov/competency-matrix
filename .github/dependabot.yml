@@ -3,13 +3,18 @@ multi-ecosystem-groups:
   maintenance:
     schedule:
       interval: "cron"
-      cronjob: "0 6 1 * *"
+      cronjob: "0 9 1,15 * *"
       timezone: "UTC"
+    open-pull-requests-limit: 1
 updates:
   - package-ecosystem: "npm"
     directory: "/"
     patterns: ["*"]
     multi-ecosystem-group: "maintenance"
+    schedule:
+      interval: "cron"
+      cronjob: "0 9 1,15 * *"
+      timezone: "UTC"
     # The same week as minimumReleaseAge in pnpm-workspace.yaml: a younger version would not install.
     cooldown:
       default-days: 7
@@ -32,5 +37,9 @@ updates:
     directory: "/web/deploy"
     patterns: ["*"]
     multi-ecosystem-group: "maintenance"
+    schedule:
+      interval: "cron"
+      cronjob: "0 9 1,15 * *"
+      timezone: "UTC"
     cooldown:
       default-days: 7
