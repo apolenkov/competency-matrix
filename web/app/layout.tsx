@@ -10,12 +10,21 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+const THEME_COLOR = "#233645";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: THEME_COLOR,
+};
 
 export default function RootLayout({ children }: { readonly children: ReactNode }): JSX.Element {
   return (
     <html lang="ru">
       <body>
+        <a className="skip-link" href="#main-content">
+          К основному содержимому
+        </a>
         {children}
         <BuildMark />
       </body>

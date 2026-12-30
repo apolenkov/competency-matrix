@@ -19,7 +19,7 @@ export default async function NotFoundPage(): Promise<JSX.Element> {
         crumbs={[]}
         title="Страница не найдена"
       />
-      <main className="wrap">
+      <main id="main-content" className="wrap">
         <Link href="/" className="btn" prefetch={false}>
           На главную
         </Link>

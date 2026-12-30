@@ -258,7 +258,7 @@ export function CardScreen(properties: CardScreenProperties): JSX.Element {
   return (
     <>
       <CardBand name={view.name} nav={nav} />
-      <main className="wrap ad-page">
+      <main id="main-content" className="wrap ad-page">
         <div className="ask-place">
           <Tools {...properties} isBusy={control.busy} onOpen={open} onLink={link.ask} />
           {mode === "remove" && (

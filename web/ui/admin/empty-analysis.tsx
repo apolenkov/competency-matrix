@@ -19,7 +19,7 @@ export function EmptyAnalysis({ sheet, nav }: EmptyAnalysisProperties): JSX.Elem
   return (
     <>
       <Band nav={nav} crumbs={[]} title="Анализ" sub={summedUpLine(sheet.closedOn)} />
-      <main className="wrap ad-page">
+      <main id="main-content" className="wrap ad-page">
         <EmptyPeople message={step.note} step={step} />
       </main>
     </>

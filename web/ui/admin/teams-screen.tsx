@@ -151,7 +151,7 @@ export function TeamsScreen({ overview, nav, viewerId }: TeamsScreenProperties):
   return (
     <>
       <Band nav={nav} crumbs={[]} title={TITLE} />
-      <main className="wrap ad-page pl-page">
+      <main id="main-content" className="wrap ad-page pl-page">
         <Problem text={board.control.problem} />
         <Top board={board} />
         {board.teams.length === 0 && (

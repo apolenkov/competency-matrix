@@ -22,10 +22,14 @@ test("the analysis names the HR grade, the fixed check and the team of each", as
   await signInAs(page, ADMIN);
   await page.goto("/admin/analysis");
   // Nobody issues a result to this person: the scenarios share one database.
-  const row = page.getByRole("button", { name: /^Игорь Лугов, /u });
+  const row = page.getByRole("link", { name: /^Игорь Лугов, /u });
   await expect(row).toBeVisible();
   await expect(page.locator(".al-head > span").first()).toHaveText("Человек");
-  await expect(page.locator(".al-head .al-sort")).toHaveText(["Балл", "Расхождений", "Итог ↓"]);
+  await expect(page.locator(".al-head .al-sort")).toHaveText(["Балл", "Расхождений", "Итог"]);
+  await expect(page.locator('.al-head .al-sort[aria-pressed="true"]')).toHaveAttribute(
+    "data-order",
+    "desc",
+  );
   await expect(page.locator(".al-axis").first()).toContainText("Junior");
   await openAnalysis(page, "Ольга Ключева");
   const card = page.getByRole("region", { name: "Анализ: Ольга Ключева" });
@@ -90,7 +94,7 @@ test("the people carry four columns, and the grade check stands in the analysis 
   const chips = page.getByRole("group", { name: "Кого показать" });
   await expect(chips.getByRole("button", { name: /разошлись [1-9]/iu })).toBeVisible();
   await chips.getByRole("button", { name: /^Не готовы/u }).click();
-  await expect(page.getByRole("button", { name: /^Ольга Ключева, /u })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Ольга Ключева, /u })).toBeVisible();
 });
 
 test("the Library role names every weighted skill and flags none as unscored", async ({ page }) => {

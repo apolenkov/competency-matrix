@@ -16,7 +16,7 @@ export function Refused({ nav, title, text }: RefusedProperties): JSX.Element {
   return (
     <>
       <Band nav={nav} crumbs={[]} title={title} />
-      <main className="wrap">
+      <main id="main-content" className="wrap">
         <p className="say" role="alert">
           {text}
         </p>

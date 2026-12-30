@@ -26,6 +26,9 @@
   font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .tabs a:hover {
   background: var(--hover);

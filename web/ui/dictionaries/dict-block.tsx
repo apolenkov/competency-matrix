@@ -387,7 +387,7 @@ export function DictBlock(properties: BlockProperties): JSX.Element {
   const book = properties;
   return (
     <section className="card dg" aria-label={BOOK_TITLES[kind]}>
-      <h3>{BOOK_TITLES[kind]}</h3>
+      <h2>{BOOK_TITLES[kind]}</h2>
       {rows.length === 0 && !isAdd && <p className="dg-empty">Пока пусто.</p>}
       {rows.map((row, index) => (
         <Line

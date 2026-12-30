@@ -67,7 +67,7 @@ export function SheetFrame(properties: SheetFrameProperties): JSX.Element {
         </div>
       </header>
       <SheetHead state={state} person={person} />
-      <main className="wrap sheet-main">
+      <main id="main-content" className="wrap sheet-main">
         <RatingGuide />
         <FillArea state={state} fill={fill} />
         {underHead}

@@ -23,8 +23,8 @@
   min-height: 2.6rem;
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--field);
-  border-radius: 0.6rem;
-  background: #fff;
+  border-radius: 0.5rem;
+  background: var(--card);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -124,6 +124,7 @@
   display: block;
   height: 100%;
   background: var(--pri);
+  transition: width 220ms var(--ease);
 }
 .ad-pbar {
   width: 5rem;

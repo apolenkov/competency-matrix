@@ -6,11 +6,13 @@ import {
   type RefObject,
   useEffect,
   useEffectEvent,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 
+import { Icon } from "../picker/icon.tsx";
 import { MassDialog } from "./mass-dialog.tsx";
 import { type Item, LEVEL_NAMES, topicId, topicNote } from "./model.ts";
 import { SkillNote } from "./skill-note.tsx";
@@ -97,24 +99,103 @@ function useAnchored(anchor: HTMLElement, onClose: () => void): RefObject<HTMLDi
   return box;
 }
 
-function PopFrame({
-  className,
+const FOCUSABLE = [
+  "a[href]",
+  "button:not(:disabled)",
+  "input:not(:disabled)",
+  "select:not(:disabled)",
+  "textarea:not(:disabled)",
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
+function focusableIn(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((node) =>
+    node.checkVisibility(),
+  );
+}
+
+function edgeOf(items: readonly HTMLElement[], isBack: boolean): HTMLElement | null {
+  return items.at(isBack ? -1 : 0) ?? null;
+}
+
+function nextFocus(event: KeyboardEvent, box: HTMLElement): HTMLElement | null {
+  const items = focusableIn(box);
+  if (items.length === 0) return box;
+  const current = document.activeElement;
+  const boundary: Element | null = edgeOf(items, !event.shiftKey);
+  return current === boundary || !box.contains(current)
+    ? (edgeOf(items, event.shiftKey) ?? box)
+    : null;
+}
+
+function trapTab(event: KeyboardEvent, box: HTMLElement | null): void {
+  if (box === null || event.key !== "Tab") return;
+  const target = nextFocus(event, box);
+  if (target === null) return;
+  event.preventDefault();
+  target.focus({ preventScroll: true });
+}
+
+function initialTarget(box: HTMLElement): HTMLElement {
+  const field = box.querySelector<HTMLElement>("textarea, input, select");
+  return field ?? focusableIn(box)[0] ?? box;
+}
+
+function useDialogFocus(box: RefObject<HTMLDivElement | null>): void {
+  useEffect(() => {
+    const node = box.current;
+    if (node === null) return;
+    initialTarget(node).focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent): void => {
+      trapTab(event, box.current);
+    };
+    node.addEventListener("keydown", onKey);
+    return () => {
+      node.removeEventListener("keydown", onKey);
+    };
+  }, [box]);
+}
+
+function PopHead({
+  titleId,
   label,
-  anchor,
   onClose,
-  children,
-}: PopFrameProperties): JSX.Element {
+}: {
+  readonly titleId: string;
+  readonly label: string;
+  readonly onClose: () => void;
+}): JSX.Element {
+  return (
+    <div className="pop-head">
+      <h2 id={titleId}>{label}</h2>
+      <button type="button" className="pop-close" aria-label="Закрыть" onClick={onClose}>
+        <Icon shape="close" />
+      </button>
+    </div>
+  );
+}
+
+function PopFrame(properties: PopFrameProperties): JSX.Element {
+  const { className, label, anchor, onClose, children } = properties;
   const box = useAnchored(anchor, onClose);
+  const titleId = useId();
+  useDialogFocus(box);
+  const dismiss = (): void => {
+    onClose();
+    anchor.focus({ preventScroll: true });
+  };
   return (
     <>
+      <div className="pop-veil" onClick={dismiss} />
       <div
-        className="pop-veil"
-        onClick={() => {
-          onClose();
-          anchor.focus({ preventScroll: true });
-        }}
-      />
-      <div ref={box} className={className} role="dialog" aria-label={label}>
+        ref={box}
+        className={className}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
+        <PopHead titleId={titleId} label={label} onClose={dismiss} />
         {children}
       </div>
     </>
@@ -155,7 +236,6 @@ function TopicPop({
         state.closePop();
       }}
     >
-      <h3>{pop.name}</h3>
       <p>{orNothing(about)}</p>
       {topic !== undefined && topic.total > 0 && <p className="sub small">{topicNote(topic)}</p>}
     </PopFrame>
@@ -228,8 +308,9 @@ function CannotForm({
       <p className="sub">Причина попадёт ко всем навыкам раздела разом.</p>
       <textarea
         className="inp"
+        name="cannot-reason"
         rows={3}
-        placeholder="Почему не можете оценить"
+        placeholder="Почему не можете оценить…"
         aria-label="Почему не можете оценить"
         value={reason}
         onChange={(event) => {
@@ -297,7 +378,6 @@ function CannotPop({
         state.closePop();
       }}
     >
-      <h3>Не могу оценить</h3>
       <CannotAsk state={state} scope={pop.scope} name={pop.name} />
     </PopFrame>
   );

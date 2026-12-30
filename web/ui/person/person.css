@@ -119,6 +119,7 @@
   min-height: 44px;
   align-items: center;
   gap: 0.5rem;
+  cursor: pointer;
   overflow-wrap: anywhere;
 }
 .pf-products input[type="checkbox"] {
@@ -127,21 +128,14 @@
   width: 1.25rem;
   height: 1.25rem;
 }
-@container page (max-width: 25rem) {
-  .pf-products input[type="checkbox"] {
-    width: 44px;
-    height: 44px;
-  }
+@container page (max-width: 18rem) {
   .pf-form.card {
-    margin-inline: -1rem;
-    padding-inline: 0.5rem;
+    padding-inline: 0.625rem;
   }
   .pf-grid .ad-input {
-    padding-inline: 0.375rem;
+    padding-inline: 0.45rem;
   }
-}
-@container page (max-width: 18rem) {
   .pf-grid .ad-input[inputmode="email"] {
-    font-size: max(16px, 0.75rem);
+    font-size: 16px;
   }
 }

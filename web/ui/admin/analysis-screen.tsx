@@ -63,7 +63,7 @@ interface AnalysisBodyProperties extends ScreenBodyProperties {
 
 function Frame({ problem, children }: { readonly problem: string; readonly children: ReactNode }) {
   return (
-    <main className="wrap ad-page">
+    <main id="main-content" className="wrap ad-page">
       <Problem text={problem} />
       {children}
     </main>

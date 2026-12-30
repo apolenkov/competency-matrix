@@ -64,7 +64,7 @@ export default async function MyCardPage(): Promise<JSX.Element> {
   return (
     <>
       <Band nav={navOf(viewer, "card")} crumbs={[]} title="Моя карточка" />
-      <main className="wrap">
+      <main id="main-content" className="wrap">
         <section className="card own-card" aria-labelledby="own-card-name">
           <Identity card={card} />
           <dl className="own-card-facts">

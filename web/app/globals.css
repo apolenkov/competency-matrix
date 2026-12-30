@@ -1,5 +1,6 @@
 /* One set of variables and shared classes for every screen. */
 :root {
+  color-scheme: light;
   --bg: #f5f5f5;
   --card: #fff;
   --soft: #eef1f4;
@@ -37,8 +38,11 @@
   --t3: #efd9ca;
   --t4: #e2dced;
   --face: #233645;
+  --axis: #454c54;
   --r: 0.875rem;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 160ms;
+  --dur-enter: 200ms;
 }
 
 * {
@@ -65,12 +69,22 @@ body {
     sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--pri) 14%, transparent);
   accent-color: var(--pri);
   caret-color: var(--pri);
 }
 ::selection {
   background: var(--s2);
   color: var(--ink);
+}
+a,
+button,
+input,
+select,
+textarea,
+summary,
+label {
+  touch-action: manipulation;
 }
 button,
 input,
@@ -118,6 +132,38 @@ svg {
   white-space: nowrap;
   border: 0;
   padding: 0;
+}
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: max(2.75rem, 44px);
+  padding: 0 1rem;
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--pri);
+  font-weight: 700;
+  box-shadow:
+    0 0 0 2px var(--pri),
+    0 0.5rem 1.25rem rgb(20 30 40 / 0.25);
+}
+.skip-link:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
 }
 .wrap {
   max-width: 80rem;
@@ -183,6 +229,9 @@ main.wrap {
   border-top: 3px solid transparent;
   border-bottom: 3px solid transparent;
   white-space: nowrap;
+  transition:
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
 }
 .nav a:hover {
   color: #fff;
@@ -265,14 +314,17 @@ main.wrap {
   text-decoration: underline 1px;
   text-underline-offset: 0.2em;
 }
+.crumbs svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  opacity: 0.65;
+}
 h1 {
   font-size: 1.5rem;
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.025em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 .head .sub {
   white-space: nowrap;
@@ -286,6 +338,7 @@ h2 {
   line-height: 1.3;
   font-weight: 600;
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 .sub {
   color: var(--mute);
@@ -314,7 +367,10 @@ h2 {
   font-weight: 600;
   white-space: nowrap;
   text-align: center;
-  transition: background 0.16s;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .btn:hover {
   background: var(--soft);
@@ -583,12 +639,8 @@ h2 {
   .wrap.head {
     padding-top: 0.5rem;
   }
-  /* Nothing on a phone goes short with an ellipsis: the name and the note wrap. */
   h1 {
     font-size: 1.25rem;
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
   }
   .head .sub {
     white-space: normal;
@@ -697,6 +749,23 @@ h2 {
 @keyframes sk-pulse {
   50% {
     opacity: 0.55;
+  }
+}
+@keyframes ui-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+@keyframes ui-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {

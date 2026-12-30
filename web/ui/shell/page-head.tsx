@@ -3,6 +3,8 @@ import "./shell.css";
 import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
+import { Icon } from "../picker/icon.tsx";
+
 interface Crumb {
   readonly label: string;
   /**
@@ -38,10 +40,14 @@ function Way({ crumbs }: { readonly crumbs: readonly Crumb[] }): JSX.Element {
         <span className="cpart" key={`${String(index)} ${label}`}>
           {index > 0 ? (
             <span className="csep" aria-hidden="true">
-              ›
+              <Icon shape="right" />
             </span>
           ) : null}
-          {href === undefined ? <span className="cnow">{label}</span> : <a href={href}>{label}</a>}
+          {href === undefined ? (
+            <span className="cnow">{label}</span>
+          ) : (
+            <Link href={href}>{label}</Link>
+          )}
         </span>
       ))}
     </nav>

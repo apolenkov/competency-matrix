@@ -154,7 +154,7 @@ export function NewPasswordScreen({ from }: Pick<LinkProperties, "from">): JSX.E
   return (
     <div className="land">
       <LandingHead />
-      <main className="lc-wrap lc-alone">
+      <main id="main-content" className="lc-wrap lc-alone">
         <section className="lc-card" aria-labelledby="lc-title">
           <h1 id="lc-title">Пароль для входа</h1>
           {token === null ? (

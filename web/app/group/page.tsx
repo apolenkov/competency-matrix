@@ -8,6 +8,7 @@ import { database } from "../../server/store/database.ts";
 import { emptyTeamStep, otherLeadNote } from "../../ui/admin/model.ts";
 import { Avatar } from "../../ui/avatar.tsx";
 import { Band } from "../../ui/band.tsx";
+import { Icon } from "../../ui/picker/icon.tsx";
 import { navOf } from "../nav.ts";
 import { requireViewer } from "../viewer.ts";
 
@@ -36,7 +37,7 @@ function PersonRow({
       <span className="sub">{jobTitle}</span>
       <span className={`grp-mark${ratedAt === null ? " grp-wait" : ""}`}>{stateWord(ratedAt)}</span>
       <span className="grp-open" aria-hidden="true">
-        ›
+        <Icon shape="right" />
       </span>
     </Link>
   );
@@ -49,20 +50,18 @@ export default async function GroupPage(): Promise<JSX.Element> {
   return (
     <>
       <Band nav={navOf(viewer, "group")} crumbs={[]} title="Моя команда" />
-      <main className="wrap">
+      <main id="main-content" className="wrap">
         <section className="card">
           {rows.map((row) => (
             <PersonRow key={row.personId} {...row} />
           ))}
           {rows.length === 0 && (
-            <>
+            <div className="pad grp-empty">
               <p className="sub">{step.note}</p>
-              <p className="grp-act">
-                <Link className="btn p" href={step.href}>
-                  {step.label}
-                </Link>
-              </p>
-            </>
+              <Link className="btn p" href={step.href}>
+                {step.label}
+              </Link>
+            </div>
           )}
         </section>
       </main>

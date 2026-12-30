@@ -156,8 +156,9 @@ function Find({ view, onChange }: Omit<Properties, "rows">): JSX.Element {
       <Icon shape="find" />
       <input
         type="search"
+        name="find"
         aria-label="Найти человека"
-        placeholder="Поиск"
+        placeholder="Поиск…"
         value={view.find}
         onChange={(event) => {
           onChange({ find: event.target.value });

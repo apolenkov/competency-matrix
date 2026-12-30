@@ -138,3 +138,37 @@ test("bulk grading names the affected unanswered skills before a value is chosen
   expect(targets).toHaveLength(4);
   expect(Math.min(...targets)).toBeGreaterThanOrEqual(44);
 });
+
+test("skip link, modal popovers, progressbars and analysis links keep keyboard navigation intact", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await signInAs(page, ADMIN);
+  await expect(page.locator("a.skip-link")).toHaveAttribute("href", "#main-content");
+  await expect(page.locator("main#main-content")).toHaveCount(1);
+  await expect(page.getByRole("progressbar").first()).toHaveAttribute("aria-valuenow", /\d+/u);
+
+  await page.goto("/admin/analysis");
+  await ready(page);
+  await expect(page.locator(".al-rows a.al-row").first()).toHaveAttribute("href", /review=/u);
+  await expect(page.locator(".al-sort-lbl")).toBeVisible();
+
+  await page.goto("/admin/roles");
+  await ready(page);
+  await page.getByRole("button", { name: "+ Новая роль" }).click();
+  await expect(page.locator(".rl-form-acts .btn")).toHaveCount(2);
+  await page.getByRole("button", { name: "Отмена" }).click();
+
+  await page.goto("/admin/person/denis-polyansky/rate");
+  await ready(page);
+  const opener = page.getByRole("button", { name: "Темы", exact: true });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: "Темы" });
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  const close = dialog.getByRole("button", { name: "Закрыть" });
+  await expect(close).toBeVisible();
+  await expect(close).toBeFocused();
+  await close.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});

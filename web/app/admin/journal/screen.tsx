@@ -200,7 +200,7 @@ export function JournalScreenView({ screen, nav }: JournalScreenProperties): JSX
   return (
     <>
       <JournalBand nav={nav} count={counterOf(rows, screen.rows.length)} />
-      <main className="wrap ad-page">
+      <main id="main-content" className="wrap ad-page">
         <JournalCard
           screen={screen}
           view={view}

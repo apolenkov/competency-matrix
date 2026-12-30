@@ -104,7 +104,7 @@ export function TopicSkills(properties: TopicSkillsProperties): JSX.Element {
       </button>
       {wasOpened && (
         <div className="dg-skills" hidden={!inside.open}>
-          <h4>Навыки темы «{properties.topic.name}»</h4>
+          <h3>Навыки темы «{properties.topic.name}»</h3>
           <SkillsBody {...properties} inside={inside} />
         </div>
       )}

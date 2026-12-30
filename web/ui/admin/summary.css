@@ -71,11 +71,21 @@
   white-space: normal;
 }
 .sum-member {
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  padding: 0.5rem 0.75rem;
+  position: relative;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.625rem;
   min-height: 2.75rem;
   font-size: 0.8125rem;
+  transition: background-color var(--dur) var(--ease);
+}
+.sum-member + .sum-member::before {
+  content: "";
+  position: absolute;
+  top: -0.25rem;
+  inset-inline: 0.5rem;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
 }
 .sum-members {
   display: grid;
@@ -88,7 +98,12 @@
   font-weight: 600;
 }
 .sum-open {
+  display: inline-flex;
+  align-items: center;
   color: var(--mute);
+  transition:
+    transform var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .sum-go.now {
   color: var(--pri);
@@ -96,6 +111,10 @@
 }
 .sum-member:hover {
   background: var(--hover);
+}
+.sum-member:hover .sum-open {
+  color: var(--ink);
+  transform: translateX(2px);
 }
 @container page (max-width:25rem) {
   .sum-team,

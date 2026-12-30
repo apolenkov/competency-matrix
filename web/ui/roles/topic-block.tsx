@@ -5,7 +5,7 @@ import "./roles.css";
 import { type JSX, useState } from "react";
 
 import type { RoleView, RoleViewTopic } from "../../contract/catalog.ts";
-import { NameField } from "../admin/team-fields.tsx";
+import { Cancel, NameField } from "../admin/team-fields.tsx";
 import type { ScreenActions } from "../admin/use-screen-actions.ts";
 import { AskLine } from "../shell/ask-line.tsx";
 import { createSkill } from "./actions.ts";
@@ -32,14 +32,14 @@ The closed topic says what it holds: its name, how many marks the role asks for,
 */
 function TopicHead({ topic, open, onToggle }: HeadProperties): JSX.Element {
   return (
-    <h3>
+    <h2>
       <button type="button" className="rl-tphead" aria-expanded={open} onClick={onToggle}>
         <span className="rl-tpname">{topic.name}</span>
         <span className="rl-tpnum">{needNote(topic)}</span>
         <span className="rl-arr" aria-hidden="true" />
         {topic.about !== "" && <small className="rl-tpabout">{topic.about}</small>}
       </button>
-    </h3>
+    </h2>
   );
 }
 
@@ -89,9 +89,7 @@ export function SkillAddForm(properties: AddProperties): JSX.Element {
         >
           Добавить
         </button>
-        <button type="button" disabled={control.busy} onClick={onDone}>
-          Отмена
-        </button>
+        <Cancel isBusy={control.busy} onCancel={onDone} />
       </div>
       <AskLine text={draft.ask} className="rl-ask" />
     </div>

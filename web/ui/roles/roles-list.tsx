@@ -10,13 +10,14 @@ import type { Dictionaries } from "../../contract/dictionaries.ts";
 import type { TrashEntry } from "../../contract/people.ts";
 import type { SuggestionQueue } from "../../contract/personal.ts";
 import { Problem } from "../admin/problem.tsx";
-import { ChoiceField, NameField } from "../admin/team-fields.tsx";
+import { Cancel, ChoiceField, NameField } from "../admin/team-fields.tsx";
 import { type ScreenActions, useScreenActions } from "../admin/use-screen-actions.ts";
 import { Band, type Nav } from "../band.tsx";
 import { SkillSuggestions } from "../data/skill-suggestions.tsx";
 import { DeletedEntries } from "../dictionaries/deleted.tsx";
 import { Books } from "../dictionaries/dictionaries-screen.tsx";
 import { TAB_BOOKS } from "../dictionaries/model.ts";
+import { Icon } from "../picker/icon.tsx";
 import { PageHead } from "../shell/page-head.tsx";
 import { createRole } from "./actions.ts";
 
@@ -40,7 +41,7 @@ function RoleRowView({ row }: { readonly row: RoleRow }): JSX.Element {
       <td data-label="Входят в балл">{String(row.scored)}</td>
       <td className="rl-opnc" aria-hidden="true">
         <Link className="rl-open" href={address} tabIndex={-1}>
-          ›
+          <Icon shape="right" />
         </Link>
       </td>
     </tr>
@@ -111,9 +112,7 @@ function FormActions({ control, label, create, onDone }: ActProperties): JSX.Ele
       >
         {label}
       </button>
-      <button type="button" disabled={control.busy} onClick={onDone}>
-        Отмена
-      </button>
+      <Cancel isBusy={control.busy} onCancel={onDone} />
     </div>
   );
 }
@@ -224,7 +223,7 @@ The work part of the screen: the new-role head, the ask, the table.
 */
 function RolesBody({ rows, control, isNew, onNew, below }: BodyProperties): JSX.Element {
   return (
-    <main className="wrap ad-page">
+    <main id="main-content" className="wrap ad-page">
       <PageHead crumbs={[]}>
         <NewRoleHead
           isNew={isNew}

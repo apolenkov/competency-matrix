@@ -98,6 +98,7 @@ html {
   display: block;
   height: 100%;
   background: var(--well);
+  transition: width 220ms var(--ease);
 }
 .strip i:empty {
   min-width: 4px;
@@ -142,7 +143,7 @@ html {
   position: sticky;
   top: calc(5.2rem + 1px);
   z-index: 10;
-  background: #454c54;
+  background: var(--axis);
   color: var(--line);
   border: 0;
   border-radius: 0.8rem 0.8rem 0 0;
@@ -215,7 +216,10 @@ html {
   font-weight: 600;
   font-size: 0.875rem;
   text-align: center;
-  transition: background 0.12s;
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 /* The press area reaches past the square without moving the row: gaps and borders stay exact. */
 .k::after {
@@ -290,6 +294,9 @@ html {
 }
 .nr:hover {
   text-decoration-style: solid;
+}
+.sk1 {
+  transition: background-color 140ms var(--ease);
 }
 .sk1:hover {
   background: var(--soft);
@@ -399,6 +406,39 @@ html {
   padding: 1rem;
   max-height: calc(100dvh - 1rem);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: ui-rise var(--dur-enter) var(--ease);
+}
+.pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.pop-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pop-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: max(2.75rem, 44px);
+  height: max(2.75rem, 44px);
+  margin: -0.5rem -0.5rem -0.5rem 0;
+  border-radius: 0.5rem;
+  color: var(--mute);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+.pop-close:hover {
+  background: var(--hover);
+  color: var(--ink);
 }
 .pop-note {
   display: grid;
@@ -417,6 +457,7 @@ html {
   inset: 0;
   z-index: 45;
   background: color-mix(in srgb, var(--ink) 45%, transparent);
+  animation: ui-fade var(--dur) var(--ease);
 }
 .lv {
   display: flex;
@@ -462,6 +503,7 @@ html {
 .pop.big.panel {
   max-height: 85vh;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 /* The list of topics: the column left of the canvas and the panel under the topics button are
    the same list; a topic that everyone has answered speaks bolder in its count. Out of the two
@@ -534,7 +576,7 @@ html {
   field-sizing: content;
   resize: vertical;
   border: 1px solid var(--field);
-  border-radius: 0.6rem;
+  border-radius: 0.5rem;
   background: var(--card);
   padding: 0.55rem 0.8rem;
   line-height: 1.4;
@@ -595,6 +637,7 @@ html {
     top: calc(5.75rem + 1px);
     max-height: calc(100vh - 11.5rem);
     overflow: auto;
+    overscroll-behavior: contain;
     scrollbar-width: thin;
     background: var(--bg);
   }
@@ -619,10 +662,10 @@ html {
 /* A phone: the name on its own line, values under it, every press at least 44 pixels. */
 @container page (max-width: 47.5rem) {
   .shead .wrap {
-    padding-block: 0.35rem 0.4rem;
+    padding-block: 0.25rem 0.3rem;
   }
   .hrow {
-    gap: 0.5rem;
+    gap: 0.35rem 0.5rem;
   }
   .htitle {
     font-size: 0.9375rem;
@@ -650,9 +693,9 @@ html {
     font-size: 0.8125rem;
   }
   .strip {
-    height: 0.625rem;
+    height: 0.5rem;
     gap: 2px;
-    margin-top: 0.5rem;
+    margin-top: 0.35rem;
   }
   .row .fold {
     min-width: 44px;
@@ -710,11 +753,11 @@ html {
   }
   .k {
     height: max(2.75rem, 44px);
-    font-size: min(0.875rem, 3.8vw);
+    font-size: 0.875rem;
     padding-inline: 0;
   }
   .k.v0 {
-    font-size: min(0.8125rem, 3.4vw);
+    font-size: 0.8125rem;
   }
   .sfoot .bar,
   .sfoot .cfm {
@@ -729,7 +772,7 @@ html {
     flex: 1 1 auto;
     min-height: max(44px, 2.75rem);
     padding-inline: 0.75rem;
-    font-size: min(0.875rem, 4.6vw);
+    font-size: 0.875rem;
     white-space: normal;
     line-height: 1.25rem;
   }
@@ -749,7 +792,10 @@ html {
     max-width: none;
     /* Large text must not fill the screen: a press beside the sheet closes it. */
     max-height: 85dvh;
-    border-radius: 0.8rem 0.8rem 0 0;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+    border-radius: 0.875rem 0.875rem 0 0;
+    animation: ui-sheet-up var(--dur-enter) var(--ease);
   }
 }
 .pop.tip {

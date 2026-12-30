@@ -6,16 +6,21 @@
   margin: auto 0 0;
   padding: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border: 0;
-  border-radius: 0.8rem 0.8rem 0 0;
+  border-radius: 0.875rem 0.875rem 0 0;
   background: var(--card);
   color: var(--ink);
 }
+.low[open] {
+  animation: ui-sheet-up var(--dur-enter) var(--ease);
+}
 .low::backdrop {
   background: rgb(20 30 40 / 0.45);
+  animation: ui-fade var(--dur) var(--ease);
 }
 .low-body {
-  padding: 0 1rem 1rem;
+  padding: 0 1rem max(1rem, env(safe-area-inset-bottom));
 }
 .low-head {
   display: flex;
@@ -38,4 +43,9 @@
   width: 44px;
   height: 44px;
   margin-right: -0.75rem;
+  border-radius: 0.5rem;
+  transition: background-color var(--dur) var(--ease);
+}
+.low-head button:hover {
+  background: var(--hover);
 }

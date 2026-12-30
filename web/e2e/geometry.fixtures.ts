@@ -82,7 +82,10 @@ export function tapProblems(page: Page): Promise<string[]> {
             style.visibility === "hidden"
           )
             return false;
-          const box = element.getBoundingClientRect();
+          const hit = element.matches('input[type="checkbox"], input[type="radio"]')
+            ? (element.closest("label") ?? element)
+            : element;
+          const box = hit.getBoundingClientRect();
           return box.height < minimum || box.width < minimum;
         })
         .map((element) => `${element.tagName}:${element.textContent.slice(0, preview)}`);
