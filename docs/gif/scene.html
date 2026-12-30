@@ -372,11 +372,13 @@
         addEventListener("hashchange", () => {
           const s = hashT();
           if (s === null) start();
-          else apply(clamp(s));
+          else {
+            stop();
+            apply(clamp(s));
+          }
         });
         window.seek = (s) => {
           stop();
-          location.hash = "";
           apply(clamp(s));
         };
         const s0 = hashT();
