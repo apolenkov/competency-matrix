@@ -4,7 +4,11 @@ What problem does this address? Link the relevant issue if there is one.
 
 ## Verification
 
-List the commands run, their outcomes, and any checks not run.
+List the commands run, their outcomes, and any checks not run (and why):
+
+- [ ] `pnpm check` (static checks + unit/integration tests across `src/` and `web/`)
+- [ ] `pnpm test:web` / `pnpm check:full` (browser screen scenarios against `.artifacts/e2e-db`)
+- [ ] `pnpm test:postgres` (required when changing PostgreSQL locking, transactions, or migrations)
 
 ## Public content
 

@@ -11,7 +11,7 @@ Sample catalog ─┬─ Browser → self-assessment → review → history
 
 ## Run locally
 
-Clone with Git. Install Node.js 26 and pnpm 12.10.1. Git hooks for contributors also require Gitleaks. From the project root run
+Clone with Git. Install Node.js 26.15.1 (`.nvmrc`) and pnpm 12.10.1. Git hooks for contributors also require Gitleaks 8.30.1. From the project root run
 
 ```sh
 pnpm install --frozen-lockfile

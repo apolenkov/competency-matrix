@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=26"
+    "node": ">=26.15.1 <27.0.0"
   },
   "packageManager": "pnpm@12.10.1",
   "prettier": "./standards/prettier.json",
@@ -27,7 +27,7 @@
     "layers": "depcruise --config .dependency-cruiser.ts src web",
     "unused": "knip --no-progress",
     "copies": "jscpd --config standards/jscpd.json --format typescript,tsx --ignore \"web/generated/**,web/.next/**\" --reporters console src web",
-    "test": "node --test 'src/**/*.test.ts' 'web/**/*.test.ts'",
+    "test": "node src/entry/test-gate.ts unit 1056 'src/**/*.test.ts' 'web/**/*.test.ts'",
     "check": "pnpm standards:verify && pnpm typecheck && pnpm lint && pnpm format && pnpm spell && pnpm ls-lint && pnpm layers && pnpm unused && pnpm copies && pnpm test",
     "check:full": "pnpm check && pnpm test:web",
     "prepare": "lefthook install && prisma generate --config web/prisma.config.ts",
@@ -35,7 +35,7 @@
     "web:prepare": "prisma generate --config web/prisma.config.ts && APP_MODE=training node web/server/setup/prepare.ts",
     "web:dev": "pnpm web:prepare && APP_MODE=training next dev web --hostname localhost --port 3514",
     "web:build": "prisma generate --config web/prisma.config.ts && next build web",
-    "test:web": "pnpm web:build && node web/server/setup/clear-training.ts .artifacts/e2e-db && playwright test --config web/playwright.config.ts",
+    "test:web": "pnpm web:build && node web/server/setup/clear-training.ts .artifacts/e2e-db && node src/entry/test-gate.ts browser 324 --config web/playwright.config.ts",
     "web:reset": "node web/server/setup/clear-training.ts",
     "web:admin-link": "node web/server/setup/admin-link.ts",
     "test:postgres": "node --test --test-concurrency=1 'web/server/**/*.check.ts'"

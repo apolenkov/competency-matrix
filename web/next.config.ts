@@ -20,6 +20,14 @@ function buildMark(): string {
   }
 }
 
+const SECURITY_HEADERS = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const config: NextConfig = {
   // Written into the pages at the build, so a running application names its own build.
   env: { BUILD_MARK: buildMark() },
@@ -31,8 +39,9 @@ const config: NextConfig = {
   // PGlite loads its WebAssembly files next to its own code, so it must not be bundled.
   serverExternalPackages: ["@electric-sql/pglite", "pglite-prisma-adapter"],
   poweredByHeader: false,
-  // The address of this page carries a one-time token: no other site may learn where the person came from.
+  // Every response blocks framing and MIME sniffing; the password-link page drops the referrer altogether.
   headers: () => [
+    { source: "/:path*", headers: SECURITY_HEADERS },
     {
       source: NEW_PASSWORD_PAGE,
       headers: [{ key: "Referrer-Policy", value: "no-referrer" }],

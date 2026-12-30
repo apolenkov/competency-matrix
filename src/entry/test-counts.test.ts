@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { browserCounts, isVerified, unitCounts } from "./test-counts.ts";
+import { browserCounts, isVerified, shardMinimum, unitCounts } from "./test-counts.ts";
 
 const TAP = "# tests 3\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n";
 
@@ -37,6 +37,15 @@ test("Playwright must report all expected and no unexpected, skipped or flaky te
     assert.equal(isVerified(report({ ...stats, [name]: 1 }), 55), false);
   }
   assert.throws(() => browserCounts("{}"), /stats/u);
+});
+
+test("Playwright shard arguments scale the minimum floor and reject invalid shards", () => {
+  assert.equal(shardMinimum(324, ["--config", "web/playwright.config.ts"]), 324);
+  assert.equal(shardMinimum(324, ["--shard=1/2"]), 162);
+  assert.equal(shardMinimum(324, ["--shard", "2/2"]), 162);
+  for (const invalid of [["--shard=0/2"], ["--shard=3/2"], ["--shard=abc"], ["--shard"]]) {
+    assert.throws(() => shardMinimum(324, invalid), /Invalid shard/u);
+  }
 });
 
 test("the command entry point rejects an actual Node skip and too-small green suite", () => {

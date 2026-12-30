@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { browserCounts, type Counts, isVerified, unitCounts } from "./test-counts.ts";
+import { browserCounts, type Counts, isVerified, shardMinimum, unitCounts } from "./test-counts.ts";
 
 const MAX_REPORT_BYTES = 33_554_432;
 
@@ -49,9 +49,10 @@ function main(): void {
   if (!Number.isSafeInteger(minimum) || minimum <= 0 || (mode !== "unit" && mode !== "browser")) {
     throw new Error("Usage: node src/entry/test-gate.ts unit|browser <minimum> [test arguments]");
   }
+  const required = mode === "browser" ? shardMinimum(minimum, arguments_) : minimum;
   const { counts, passed } = mode === "unit" ? unit(arguments_) : browser(arguments_);
-  console.log(`Test gate: ${JSON.stringify(counts)}, minimum=${String(minimum)}`);
-  if (!passed || !isVerified(counts, minimum)) process.exitCode = 1;
+  console.log(`Test gate: ${JSON.stringify(counts)}, minimum=${String(required)}`);
+  if (!passed || !isVerified(counts, required)) process.exitCode = 1;
 }
 
 if (import.meta.main) main();

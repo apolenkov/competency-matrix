@@ -2,5 +2,6 @@ argb
 cdp
 cfvo
 fmt
+nosystem
 rsc
 scrypt

@@ -5,62 +5,113 @@ glob_matcher: doublestar
 # Fast checks on changed files; the hook does not edit files itself.
 pre-commit:
   parallel: true
-  commands:
-    format:
+  jobs:
+    - name: format
       glob: "**/*.{ts,tsx,mts,js,mjs,css,json,jsonc,md,yml,yaml}"
       run: pnpm run format:staged {staged_files}
     # Every staged file: the folder-structure rule also covers documents and data.
-    lint:
+    - name: lint
       run: pnpm run lint:staged {staged_files}
-    typecheck:
+    - name: typecheck
       run: pnpm run typecheck
-    ls-lint:
+    - name: ls-lint
       run: pnpm run ls-lint
-    spell:
+    - name: spell
       glob: "**/*.{ts,tsx}"
       run: pnpm run spell:staged {staged_files}
-    secrets:
-      # Gitleaks reads a plain diff: the colour is added last and wins, other `git -c` settings stay.
-      run: GIT_CONFIG_PARAMETERS="${GIT_CONFIG_PARAMETERS:+$GIT_CONFIG_PARAMETERS }'color.diff=false'" gitleaks git --pre-commit --staged --no-banner --redact
+    - name: secrets
+      files: echo package.json
+      run: |
+        set -eu
+        : {files}
+        test "$(gitleaks version 2>/dev/null)" = 8.30.1 || { echo "Gitleaks 8.30.1 is required. Install: brew install gitleaks. Check: gitleaks version" >&2; exit 1; }
+        GIT_NO_REPLACE_OBJECTS=1 node src/entry/push/scan-secrets.ts staged git --pre-commit --staged --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null
 
 commit-msg:
-  commands:
-    commitlint:
+  jobs:
+    - name: commitlint
       run: pnpm exec commitlint --edit {1}
 
 # Full checks before push.
 # A constant file keeps each job enabled when lefthook sees no push files (an empty commit, a branch
 # deletion, a branch that is not checked out); the command ignores it.
 pre-push:
-  parallel: true
-  commands:
-    format:
+  piped: true
+  jobs:
+    - name: outgoing-tree-before
       files: echo package.json
-      run: ": {files} && node --run format"
-    lint:
+      use_stdin: true
+      run: ": {files} && node src/entry/push/check-push-tree.ts"
+    - name: secrets
       files: echo package.json
-      run: ": {files} && node --run lint"
-    typecheck:
+      use_stdin: true
+      run: |
+        set -eu
+        : {files}
+        export GIT_NO_REPLACE_OBJECTS=1
+        outgoing="$(node src/entry/push/push-ranges.ts)"
+        test -n "$outgoing" || exit 0
+        test "$(gitleaks version 2>/dev/null)" = 8.30.1 || { echo "Gitleaks 8.30.1 is required. Install: brew install gitleaks. Check: gitleaks version" >&2; exit 1; }
+        while IFS=' ' read -r sha range; do
+          test -n "$sha" || continue
+          # An annotated tag can carry its own text outside the commit diff.
+          object="$sha"
+          kind="$(git cat-file -t "$object")"
+          while test "$kind" = tag; do
+            annotation="$(git cat-file tag "$object")"
+            printf '%s\n' "$annotation" | node src/entry/push/scan-secrets.ts "tag annotation" stdin --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null
+            object="$(printf '%s\n' "$annotation" | sed -n '1s/^object //p')"
+            case "$object" in ''|*[!0-9a-f]*) exit 1 ;; esac
+            case ${#object} in 40|64) ;; *) exit 1 ;; esac
+            kind="$(git cat-file -t "$object")"
+          done
+          test "$kind" = commit
+          # Scan commit messages separately; capture Git's status before handing text to Gitleaks.
+          messages="$(git log --format=%B "$range" --)"
+          printf '%s\n' "$messages" | node src/entry/push/scan-secrets.ts "commit message" stdin --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null
+          # Separate merge-parent diffs include content introduced only at merge resolution.
+          node src/entry/push/scan-secrets.ts outgoing git --exit-code 1 --ignore-gitleaks-allow --config .gitleaks.toml --gitleaks-ignore-path /dev/null --log-opts="--diff-merges=separate $range"
+        done <<EOF
+        $outgoing
+        EOF
+    - name: stock-checks
+      group:
+        parallel: true
+        jobs:
+          - name: format
+            files: echo package.json
+            run: ": {files} && node --run format"
+          - name: lint
+            files: echo package.json
+            run: ": {files} && node --run lint"
+          - name: typecheck
+            files: echo package.json
+            run: ": {files} && node --run typecheck"
+          - name: layers
+            files: echo package.json
+            run: ": {files} && node --run layers"
+          - name: ls-lint
+            files: echo package.json
+            run: ": {files} && node --run ls-lint"
+          - name: unused
+            files: echo package.json
+            run: ": {files} && node --run unused"
+          - name: copies
+            files: echo package.json
+            run: ": {files} && node --run copies"
+          - name: spell
+            files: echo package.json
+            run: ": {files} && node --run spell"
+          - name: standards
+            files: echo package.json
+            run: ": {files} && node --run standards:verify"
+          - name: test
+            files: echo package.json
+            run: |
+              unset $(git rev-parse --local-env-vars)
+              : {files}
+              node --run test
+    - name: outgoing-tree-after
       files: echo package.json
-      run: ": {files} && node --run typecheck"
-    layers:
-      files: echo package.json
-      run: ": {files} && node --run layers"
-    ls-lint:
-      files: echo package.json
-      run: ": {files} && node --run ls-lint"
-    unused:
-      files: echo package.json
-      run: ": {files} && node --run unused"
-    copies:
-      files: echo package.json
-      run: ": {files} && node --run copies"
-    spell:
-      files: echo package.json
-      run: ": {files} && node --run spell"
-    standards:
-      files: echo package.json
-      run: ": {files} && node --run standards:verify"
-    test:
-      files: echo package.json
-      run: ": {files} && node --run test"
+      use_stdin: true
+      run: ": {files} && node src/entry/push/check-push-tree.ts"

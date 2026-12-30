@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -33,7 +33,11 @@ test("the key check before commit stops a key, hides it and lets a clean edit pa
       return { status: result.status, printed: output.includes(key) };
     };
     git("init", "--quiet");
-    copyFileSync(path.join(ROOT, "lefthook.yml"), path.join(folder, "lefthook.yml"));
+    mkdirSync(path.join(folder, "src/entry/push"), { recursive: true });
+    for (const file of ["lefthook.yml", ".gitleaks.toml", "src/entry/push/scan-secrets.ts"]) {
+      copyFileSync(path.join(ROOT, file), path.join(folder, file));
+    }
+    writeFileSync(path.join(folder, "package.json"), '{"type":"module"}\n');
 
     assert.deepEqual(check("clean\n"), PASSED);
     assert.deepEqual(check(`token = "${key}"\n`), STOPPED);
