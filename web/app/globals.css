@@ -772,7 +772,8 @@ h2 {
   /* The discrete paint delay moves nothing. */
   *:not(.sk-stage),
   *::before,
-  *::after {
+  *::after,
+  *::backdrop {
     animation: none !important;
     transition: none !important;
   }

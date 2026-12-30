@@ -118,14 +118,17 @@ function edgeOf(items: readonly HTMLElement[], isBack: boolean): HTMLElement | n
   return items.at(isBack ? -1 : 0) ?? null;
 }
 
+function isBoundary(box: HTMLElement, items: readonly HTMLElement[], isBack: boolean): boolean {
+  const current = document.activeElement;
+  if (current === box || !box.contains(current)) return true;
+  const boundary: Element | null = edgeOf(items, !isBack);
+  return current === boundary;
+}
+
 function nextFocus(event: KeyboardEvent, box: HTMLElement): HTMLElement | null {
   const items = focusableIn(box);
   if (items.length === 0) return box;
-  const current = document.activeElement;
-  const boundary: Element | null = edgeOf(items, !event.shiftKey);
-  return current === boundary || !box.contains(current)
-    ? (edgeOf(items, event.shiftKey) ?? box)
-    : null;
+  return isBoundary(box, items, event.shiftKey) ? (edgeOf(items, event.shiftKey) ?? box) : null;
 }
 
 function trapTab(event: KeyboardEvent, box: HTMLElement | null): void {
@@ -134,6 +137,7 @@ function trapTab(event: KeyboardEvent, box: HTMLElement | null): void {
   if (target === null) return;
   event.preventDefault();
   target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "nearest" });
 }
 
 function initialTarget(box: HTMLElement): HTMLElement {
@@ -292,17 +296,15 @@ interface ReasonBoxState {
   readonly setReason: (reason: string) => void;
 }
 
-function CannotForm({
-  state,
-  scope,
-  name,
-  reason,
-  setReason,
-}: {
+interface CannotScope {
   readonly state: SheetState;
   readonly scope: "sheet" | "group" | "topic";
   readonly name: string | null;
-} & ReasonBoxState): JSX.Element {
+  readonly anchor: HTMLElement;
+}
+
+function CannotForm(properties: CannotScope & ReasonBoxState): JSX.Element {
+  const { state, scope, name, anchor, reason, setReason } = properties;
   return (
     <div className="cannot">
       <p className="sub">Причина попадёт ко всем навыкам раздела разом.</p>
@@ -317,28 +319,21 @@ function CannotForm({
           setReason(event.target.value);
         }}
       />
-      <CannotSend state={state} scope={scope} name={name} reason={reason} />
+      <CannotSend state={state} scope={scope} name={name} anchor={anchor} reason={reason} />
     </div>
   );
 }
 
-function CannotSend({
-  state,
-  scope,
-  name,
-  reason,
-}: {
-  readonly state: SheetState;
-  readonly scope: "sheet" | "group" | "topic";
-  readonly name: string | null;
-  readonly reason: string;
-}): JSX.Element {
+function CannotSend(properties: CannotScope & { readonly reason: string }): JSX.Element {
+  const { state, scope, name, anchor, reason } = properties;
   return (
     <button
       type="button"
       className="btn p"
       disabled={reason.trim() === ""}
       onClick={() => {
+        // Restore focus before closing; if bulkCannot opens a confirmation, its effect takes focus.
+        if (anchor.isConnected) anchor.focus({ preventScroll: true });
         state.bulkCannot(scope, name, reason.trim());
         state.closePop();
       }}
@@ -348,18 +343,9 @@ function CannotSend({
   );
 }
 
-function CannotAsk({
-  state,
-  scope,
-  name,
-}: {
-  readonly state: SheetState;
-  readonly scope: "sheet" | "group" | "topic";
-  readonly name: string | null;
-}): JSX.Element {
+function CannotAsk(properties: CannotScope): JSX.Element {
   const [reason, setReason] = useState("");
-  const reasonBox: ReasonBoxState = { reason, setReason };
-  return <CannotForm state={state} scope={scope} name={name} {...reasonBox} />;
+  return <CannotForm {...properties} reason={reason} setReason={setReason} />;
 }
 
 function CannotPop({
@@ -378,7 +364,7 @@ function CannotPop({
         state.closePop();
       }}
     >
-      <CannotAsk state={state} scope={pop.scope} name={pop.name} />
+      <CannotAsk state={state} scope={pop.scope} name={pop.name} anchor={pop.anchor} />
     </PopFrame>
   );
 }
@@ -404,6 +390,16 @@ function PanelPop({
   );
 }
 
+function topicHeadingOf(topic: string): HTMLButtonElement | null {
+  const section = document.querySelector(`#${CSS.escape(topicId(topic))}`);
+  section?.scrollIntoView({ block: "start" });
+  return (
+    section?.querySelector<HTMLButtonElement>(":scope .hd .nr") ??
+    section?.querySelector<HTMLButtonElement>(":scope .hd button") ??
+    null
+  );
+}
+
 /**
 The list of topics: the panel under the topics button and the column that stands to
 the left of the canvas on a wide screen are the same list, written once here. A press opens the
@@ -420,7 +416,7 @@ export function TocNav({
     state.openTopic(topic);
     state.closePop();
     requestAnimationFrame(() => {
-      document.querySelector(`#${CSS.escape(topicId(topic))}`)?.scrollIntoView({ block: "start" });
+      topicHeadingOf(topic)?.focus({ preventScroll: true });
     });
   };
   return (

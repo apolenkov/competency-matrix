@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { openAllTopics, openAnalysis as choosePerson, ready, signInAs } from "./steps.fixtures.ts";
 
@@ -171,4 +171,128 @@ test("skip link, modal popovers, progressbars and analysis links keep keyboard n
   await close.click();
   await expect(dialog).toHaveCount(0);
   await expect(opener).toBeFocused();
+});
+
+async function expectInsideBox(dialog: Locator, target: Locator): Promise<void> {
+  const frame = await dialog.boundingBox();
+  const item = await target.boundingBox();
+  expect(frame).not.toBeNull();
+  expect(item).not.toBeNull();
+  expect(item?.y ?? -1).toBeGreaterThanOrEqual((frame?.y ?? 0) - 1);
+  expect((item?.y ?? 0) + (item?.height ?? 0)).toBeLessThanOrEqual(
+    (frame?.y ?? 0) + (frame?.height ?? 0) + 1,
+  );
+}
+
+test("overflowed topic dialog traps Tab and Shift+Tab, scrolls target into view, and focuses chosen topic", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await signInAs(page, ADMIN);
+  await page.goto("/admin/person/denis-polyansky/rate");
+  await ready(page);
+  // Constrain panel height so close button and last topic overflow vertically.
+  await page.addStyleTag({ content: ".pop.big.panel { max-height: 96px !important; }" });
+
+  await page.getByRole("button", { name: "Темы", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Темы" });
+  const close = dialog.getByRole("button", { name: "Закрыть" });
+  const topics = dialog.getByRole("navigation", { name: "Темы" }).getByRole("button");
+  const lastTopic = topics.last();
+  await expect(close).toBeFocused();
+  expect(await dialog.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(lastTopic).toBeFocused();
+  await expectInsideBox(dialog, lastTopic);
+
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await expectInsideBox(dialog, close);
+
+  // Clicking the heading places focus on the container itself; Shift+Tab and Tab must still stay trapped.
+  await dialog.getByRole("heading", { name: "Темы" }).click();
+  await expect(dialog).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(lastTopic).toBeFocused();
+  await expectInsideBox(dialog, lastTopic);
+
+  await dialog.getByRole("heading", { name: "Темы" }).click();
+  await expect(dialog).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(lastTopic).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('section[data-topic="Продукты"] .hd .nr')).toBeFocused();
+});
+
+test("mass refusal restores focus to opener or yields priority to confirmation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signInAs(page, ADMIN);
+  await page.goto("/admin/person/denis-polyansky/rate");
+  await ready(page);
+  await openAllTopics(page);
+  // Keep shared E2E database clean while exercising offline local state.
+  await page.context().setOffline(true);
+
+  // Without existing answers on the topic: focus returns straight to the opener button.
+  const products = page.locator('section[data-topic="Продукты"]');
+  const productsRefuse = products.locator(".hd .no");
+  await productsRefuse.click();
+  const dialog = page.getByRole("dialog", { name: "Не могу оценить" });
+  const field = dialog.getByRole("textbox", { name: "Почему не можете оценить" });
+  await expect(field).toBeFocused();
+  await field.fill("не пересекались");
+  await dialog.getByRole("button", { name: /^Не могу оценить · /u }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(productsRefuse).toBeFocused();
+
+  // With an existing answer on the topic: confirmation line opens and owns focus, then Escape returns to opener.
+  const library = page.locator('section[data-topic="Library"]');
+  await library.locator(".sk1").first().getByRole("radio").nth(1).click();
+  const libraryRefuse = library.locator(".hd .no");
+  await libraryRefuse.click();
+  await expect(field).toBeFocused();
+  await field.fill("нужно уточнить");
+  await dialog.getByRole("button", { name: /^Не могу оценить · /u }).click();
+  await expect(dialog).toHaveCount(0);
+  const cancel = library.locator(".cfm").getByRole("button", { name: "Отмена" });
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(library.locator(".cfm")).toHaveCount(0);
+  await expect(libraryRefuse).toBeFocused();
+});
+
+test("reduced motion suppresses animations on modal dialogs and backdrops", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await signInAs(page, ADMIN);
+  await page.goto("/admin/people");
+  await ready(page);
+  await page.getByRole("button", { name: /^Фильтры/u }).click();
+  const sheet = page.locator("dialog.low[open]");
+  await expect(sheet).toBeVisible();
+  expect(
+    await sheet.evaluate((node) => [
+      getComputedStyle(node).animationName,
+      getComputedStyle(node, "::backdrop").animationName,
+    ]),
+  ).toEqual(["none", "none"]);
+  await page.keyboard.press("Escape");
+
+  await page.goto("/admin/person/denis-polyansky/rate");
+  await ready(page);
+  await page.getByRole("button", { name: "Оценить группу: навыки роли" }).click();
+  const mass = page.locator("dialog.mass-dialog[open]");
+  await expect(mass).toBeVisible();
+  expect(
+    await mass.evaluate((node) => [
+      getComputedStyle(node).animationName,
+      getComputedStyle(node, "::backdrop").animationName,
+    ]),
+  ).toEqual(["none", "none"]);
 });

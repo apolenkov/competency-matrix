@@ -440,6 +440,11 @@ html {
   background: var(--hover);
   color: var(--ink);
 }
+.pop.big button,
+.pop.big textarea,
+.pop.big a {
+  scroll-margin-block: 1rem;
+}
 .pop-note {
   display: grid;
   gap: 0.25rem;
