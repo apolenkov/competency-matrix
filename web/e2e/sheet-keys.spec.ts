@@ -458,3 +458,17 @@ for (const position of ["blank", "last"]) {
     await expect(details).toBeVisible();
   });
 }
+
+test("forced colors keep the selected rating distinct when focus moves", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await openCanvas(page);
+  const index = await blankRun(page, 1);
+  const selected = button(page, index, 0);
+  await selected.click();
+  await page.keyboard.press("ArrowRight");
+  const next = button(page, index, 1);
+  await expect(next).toBeFocused();
+  await expect(selected).toBeChecked();
+  await expect(selected).toHaveCSS("text-decoration-line", "underline");
+  await expect(next).toHaveCSS("text-decoration-line", "none");
+});
