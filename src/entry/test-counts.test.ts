@@ -5,9 +5,27 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { browserCounts, isVerified, shardMinimum, unitCounts } from "./test-counts.ts";
+import {
+  browserCounts,
+  browserMinimum,
+  isVerified,
+  listedBrowserCount,
+  shardBrowserMinimum,
+  stripShard,
+  unitCounts,
+} from "./test-counts.ts";
 
 const TAP = "# tests 3\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n";
+
+function greenBrowserCounts(expected: number) {
+  return browserCounts(
+    JSON.stringify({ stats: { expected, unexpected: 0, flaky: 0, skipped: 0 } }),
+  );
+}
+
+function listReport(skipped: number, errors: unknown[] = []): string {
+  return JSON.stringify({ errors, stats: { expected: 0, skipped, unexpected: 0, flaky: 0 } });
+}
 
 test("a complete Node report passes its exact floor", () => {
   assert.equal(isVerified(unitCounts(TAP), 3), true);
@@ -39,13 +57,69 @@ test("Playwright must report all expected and no unexpected, skipped or flaky te
   assert.throws(() => browserCounts("{}"), /stats/u);
 });
 
-test("Playwright shard arguments scale the minimum floor and reject invalid shards", () => {
-  assert.equal(shardMinimum(324, ["--config", "web/playwright.config.ts"]), 324);
-  assert.equal(shardMinimum(324, ["--shard=1/2"]), 162);
-  assert.equal(shardMinimum(324, ["--shard", "2/2"]), 162);
-  for (const invalid of [["--shard=0/2"], ["--shard=3/2"], ["--shard=abc"], ["--shard"]]) {
-    assert.throws(() => shardMinimum(324, invalid), /Invalid shard/u);
+test("browser profiles enforce exact floors and reject a single missing test", () => {
+  const samlKey = "TRAINING_PASSWORD";
+  const withSaml = Object.fromEntries([[samlKey, "1"]]);
+  const external = { MATRIX_URL: "http://localhost:3515" };
+  const profiles = [
+    [{}, 324],
+    [withSaml, 326],
+    [external, 321],
+    [{ ...external, ...withSaml }, 323],
+  ] as const;
+  for (const [environment, expectedFloor] of profiles) {
+    const floor = browserMinimum(environment);
+    assert.equal(floor, expectedFloor);
+    assert.equal(isVerified(greenBrowserCounts(expectedFloor), floor), true);
+    assert.equal(isVerified(greenBrowserCounts(expectedFloor - 1), floor), false);
   }
+});
+
+test("shard parsing strips valid shard flags and rejects malformed or repeated shards", () => {
+  assert.deepEqual(stripShard(["--config", "web/playwright.config.ts"]), {
+    isSharded: false,
+    fullArguments: ["--config", "web/playwright.config.ts"],
+  });
+  assert.deepEqual(stripShard(["--config", "web/playwright.config.ts", "--shard=1/2"]), {
+    isSharded: true,
+    fullArguments: ["--config", "web/playwright.config.ts"],
+  });
+  assert.deepEqual(stripShard(["--shard", "2/2", "--config", "web/playwright.config.ts"]), {
+    isSharded: true,
+    fullArguments: ["--config", "web/playwright.config.ts"],
+  });
+  for (const invalid of [
+    ["--shard=0/2"],
+    ["--shard=3/2"],
+    ["--shard=abc"],
+    ["--shard"],
+    ["--shard=1/2", "--shard=2/2"],
+  ]) {
+    assert.throws(() => stripShard(invalid), /shard/iu);
+  }
+});
+
+test("sharded browser runs check the full suite floor and each shard's uneven listed count", () => {
+  assert.equal(listedBrowserCount(listReport(321)), 321);
+  assert.throws(() => listedBrowserCount(listReport(0)), /Invalid Playwright list/u);
+  assert.throws(() => listedBrowserCount(listReport(10, [{ message: "syntax" }])), /errors/u);
+  assert.throws(() => listedBrowserCount("{}"), /list report/u);
+
+  // Uneven file sharding: 325 split into 161 + 164, and external 321 split into 163 + 159.
+  for (const [suiteFloor, fullCount, shardCount] of [
+    [324, 325, 161],
+    [324, 325, 164],
+    [321, 321, 163],
+    [321, 321, 159],
+  ] as const) {
+    const required = shardBrowserMinimum(suiteFloor, fullCount, shardCount);
+    assert.equal(required, shardCount);
+    assert.equal(isVerified(greenBrowserCounts(shardCount), required), true);
+    assert.equal(isVerified(greenBrowserCounts(shardCount - 1), required), false);
+  }
+  assert.throws(() => shardBrowserMinimum(324, 323, 161), /below minimum 324/u);
+  assert.throws(() => shardBrowserMinimum(321, 320, 159), /below minimum 321/u);
+  assert.throws(() => shardBrowserMinimum(324, 324, 0), /Invalid shard test count/u);
 });
 
 test("the command entry point rejects an actual Node skip and too-small green suite", () => {
