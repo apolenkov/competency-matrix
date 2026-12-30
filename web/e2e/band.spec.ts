@@ -97,7 +97,10 @@ const SCREENS: readonly Screen[] = [
   {
     name: "analysis-person",
     person: "Нина Полевая",
-    show: (page) => openAnalysis(page, "Анна Берёзова"),
+    show: async (page) => {
+      await openAnalysis(page, "Анна Берёзова");
+      await expect(page.locator(".al-det")).toBeVisible();
+    },
   },
   {
     name: "journal",

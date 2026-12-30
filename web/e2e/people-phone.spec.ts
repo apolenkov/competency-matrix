@@ -80,11 +80,14 @@ for (const size of [100, 160]) {
     await phone(page, size);
     const row = page.locator(`[data-person="${PERSON_ID}"]`);
     const name = row.locator(".pl-name");
+    const menuButton = row.getByRole("button");
+    await expect(name).toBeVisible();
+    await expect(menuButton).toBeVisible();
     await name.evaluate((link) => {
       link.replaceChildren("Ш".repeat(24));
     });
     const text = required(await name.boundingBox());
-    const button = required(await row.getByRole("button").boundingBox());
+    const button = required(await menuButton.boundingBox());
     expect(text.x + text.width).toBeLessThanOrEqual(button.x);
   });
 

@@ -325,16 +325,6 @@ test("a mass press works over a folded topic, and one cancel returns the earlier
   await expect(saveLine(page)).toHaveText("Сохранено");
 });
 
-test("keys carry over from one topic to the next without a click", async ({ page }) => {
-  const topic = await blankTopic(page, 1);
-  const name = await topicName(topic);
-  const rows = await topic.locator(".sk1").count();
-  for (let pressed = 0; pressed < rows; pressed += 1) await page.keyboard.press("2");
-  await expect(topic.locator(".row.hd .nm > .sub.small")).toHaveText(/^([1-9]\d*) из \1$/u);
-  // The presses ran past the border of the topic: focus now stands in another topic.
-  expect(await focusedTopic(page)).not.toBe(name);
-});
-
 test("«К пустому» jumps the focus and the view to a skill without a mark", async ({ page }) => {
   await signInAs(page, "Виктор Озеров");
   await openOwnSheet(page);
@@ -344,6 +334,16 @@ test("«К пустому» jumps the focus and the view to a skill without a ma
   const now = page.locator(".sk1:focus-within");
   await expect(now).toBeInViewport();
   await expect(now.getByRole("radio", { checked: true })).toHaveCount(0);
+});
+
+test("keys carry over from one topic to the next without a click", async ({ page }) => {
+  const topic = await blankTopic(page, 1);
+  const name = await topicName(topic);
+  const rows = await topic.locator(".sk1").count();
+  for (let pressed = 0; pressed < rows; pressed += 1) await page.keyboard.press("2");
+  await expect(topic.locator(".row.hd .nm > .sub.small")).toHaveText(/^([1-9]\d*) из \1$/u);
+  // The presses ran past the border of the topic: focus now stands in another topic.
+  expect(await focusedTopic(page)).not.toBe(name);
 });
 
 test("the history link stays in sight while the canvas scrolls", async ({ page }) => {

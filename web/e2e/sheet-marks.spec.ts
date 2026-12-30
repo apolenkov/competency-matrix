@@ -217,6 +217,13 @@ test("a mass press waits before replacing hand answers", async ({ page }) => {
   await page.locator(".word").getByRole("button", { name: "Отменить" }).click();
   await expect(topic.locator('.k.v1[aria-checked="true"]')).toHaveCount(count);
   await saved(page);
+
+  // Restore one filled row and blanks so subsequent scenarios keep the jump-to-blank button.
+  await page.getByRole("button", { name: "Очистить всё" }).click();
+  await page.getByRole("button", { name: "Очистить", exact: true }).click();
+  await expect(page.locator(".sk1.done .k:enabled")).toHaveCount(0);
+  await radio(topic, 0, 1).click();
+  await saved(page);
 });
 
 test("the way to the next blank opens a folded topic", async ({ page }) => {
