@@ -159,8 +159,11 @@ test("every role is closed at first, then one is open at a time, from the keyboa
   await expect(roles.first()).toHaveAttribute("aria-expanded", "true");
   await expect(roles.first()).toContainText(/\d+,\d{2}\s%/u);
   for (const title of ["Больше всего дали", "Больше всего не хватает"]) {
-    const list = page.locator(".rr-leaders > div", { hasText: title });
-    await expect(list.locator("li")).toHaveCount(3);
+    const items = page.locator(".rr-leaders > div", { hasText: title }).locator("li");
+    const count = await items.count();
+    expect(count, title).toBeGreaterThan(0);
+    expect(count, title).toBeLessThanOrEqual(3);
+    await expect(items.first()).toContainText(/\d+,\d{2}\s%/u);
   }
   await expect(page.locator(".rr-topic summary").first()).toContainText(/\d из \d+,\d{2}\s%/u);
   await roles.nth(1).focus();

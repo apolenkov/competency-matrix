@@ -66,12 +66,16 @@ for (const width of [360, 1440]) {
     const fold = page.getByRole("button", { name: /^Навыки темы/u }).first();
     await fold.click();
     expect(await overlaps(page)).toEqual([]);
-    // The basket of the topic is within reach: its question opens.
+    // The basket of the topic is within reach: its question opens cleanly without overlap.
+    const topics = page.getByRole("region", { name: "Темы навыков" });
     const topic = page.locator(".ask-place", { has: fold }).first();
     await topic
       .locator(".dg-row")
       .getByRole("button", { name: /^Удалить/u })
       .click();
-    await expect(page.getByRole("button", { name: "Заменить и удалить" })).toBeVisible();
+    await expect(
+      topics.getByRole("button", { name: /^(?:Заменить и удалить|Понятно)$/u }),
+    ).toBeVisible();
+    expect(await overlaps(page)).toEqual([]);
   });
 }

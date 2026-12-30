@@ -31,7 +31,10 @@ export interface TrainingTeam {
   readonly memberIds: readonly string[];
 }
 
+const ISSUED_PERSON = "anna-berezova";
+const FREE_PERSON = "pavel-roshchin";
 const PRODUCT_SENIOR = "igor-lugov";
+const DISCUSSED_WITH_GAP = new Set([ISSUED_PERSON, FREE_PERSON]);
 /**
 The place in the questionnaire of the product this person knows best.
 */
@@ -49,7 +52,7 @@ export const TRAINING_TEAMS: readonly TrainingTeam[] = [
     leadId: TRAINING_LEAD.id,
     memberIds: [
       TRAINING_LEAD.id,
-      "anna-berezova",
+      ISSUED_PERSON,
       PRODUCT_SENIOR,
       "maria-snegova",
       "denis-polyansky",
@@ -66,10 +69,10 @@ export const TRAINING_TEAMS: readonly TrainingTeam[] = [
 Who checks each person; the free person has no reviewer yet.
 */
 export const TRAINING_REVIEWERS: Readonly<Record<string, string | null>> = {
-  "anna-berezova": TRAINING_LEAD.id,
+  [ISSUED_PERSON]: TRAINING_LEAD.id,
   [PRODUCT_SENIOR]: TRAINING_LEAD.id,
   "maria-snegova": TRAINING_LEAD.id,
-  "pavel-roshchin": null,
+  [FREE_PERSON]: null,
   "olga-klyucheva": TRAINING_LEAD.id,
   "denis-polyansky": TRAINING_LEAD.id,
   "viktor-ozerov": TRAINING_ADMIN.id,
@@ -90,7 +93,7 @@ export const TRAINING_NOTES: Readonly<
 
 const DEMO_PEOPLE: readonly TrainingPerson[] = [
   {
-    id: "anna-berezova",
+    id: ISSUED_PERSON,
     name: "Анна Берёзова",
     isFemale: true,
     role: 2,
@@ -118,7 +121,7 @@ const DEMO_PEOPLE: readonly TrainingPerson[] = [
     agreement: "Вести две задачи без замечаний на ревью",
   },
   {
-    id: "pavel-roshchin",
+    id: FREE_PERSON,
     name: "Павел Рощин",
     role: 1,
     assignedLevel: "Middle",
@@ -172,6 +175,23 @@ function mark(value: number): number {
   return Math.max(0, Math.min(HIGHEST, Math.round(value)));
 }
 
+function differentFrom(lead: number): number {
+  return lead < HIGHEST ? lead + 1 : lead - 1;
+}
+
+interface DrawnMark {
+  readonly personId: string;
+  readonly index: number;
+  readonly lead: number;
+  readonly drawn: number;
+}
+
+function withGap({ personId, index, lead, drawn }: DrawnMark): number {
+  return index === 0 && drawn === lead && DISCUSSED_WITH_GAP.has(personId)
+    ? differentFrom(lead)
+    : drawn;
+}
+
 function difference(chance: number): number {
   if (chance > HIGHER_FROM) return 1;
   return chance < LOWER_TO ? -1 : 0;
@@ -202,7 +222,8 @@ function ratingsOf(
     if (index === 0 && person.id === PRODUCT_SENIOR)
       return { skillId: skill.id, self: HIGHEST, lead: HIGHEST - 1 };
     const lead = mark(person.mean + shift + (next() - MIDDLE) * SKILL_SPREAD);
-    const self = mark(lead + difference(next()));
+    const drawn = mark(lead + difference(next()));
+    const self = withGap({ personId: person.id, index, lead, drawn });
     const isRated = person.stage === "talking" || person.stage === "issued";
     return {
       skillId: skill.id,

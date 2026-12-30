@@ -121,6 +121,9 @@ async function loadedHeight(page: Page, text: number): Promise<number> {
   try {
     await page.goto("/my/card", { waitUntil: "commit" });
     const skeleton = page.locator(".sk-stage main .card");
+    // Wait for both own-card.css and globals.css before measuring the loading card.
+    await expect(skeleton).toHaveCSS("display", "grid");
+    await expect(skeleton).toHaveCSS("border-top-width", "1px");
     await expect(skeleton).toBeVisible();
     await expect(page.getByRole("status")).toHaveText("Загрузка");
     await expect(page.getByRole("heading")).toHaveCount(0);

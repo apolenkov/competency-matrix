@@ -109,6 +109,11 @@ test("only matching rows change after a single confirmation", async ({ page }) =
   const byHand = new Set([inside, outside]);
   const expected = all.map((row) => (byHand.has(row.id) ? { ...row, mark: 1 } : row));
   expect(await sheetRows(page)).toEqual(expected);
+
+  // Restore the shared training sheet to blank for subsequent scenarios.
+  await page.getByRole("button", { name: "Очистить всё" }).click();
+  await page.getByRole("button", { name: "Очистить", exact: true }).click();
+  await expect(page.locator(".sfoot .save")).toHaveText("Сохранено");
 });
 
 async function footerTop(page: Page): Promise<number> {

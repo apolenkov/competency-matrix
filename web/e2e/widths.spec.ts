@@ -185,11 +185,11 @@ test("a topic is found in the panel and the canvas jumps to it on a phone", asyn
   const panel = await openTopics(page);
   await expect(panel.getByRole("button")).not.toHaveCount(1);
   await page.screenshot({ path: `${SHOTS}/topics-360.png`, animations: "disabled" });
-  const found = panel.getByRole("button", { name: /^Базы данных/u }).first();
+  const found = panel.getByRole("button", { name: /^Продукты/u }).first();
   await expect(found).toBeVisible();
   await found.click();
   await expect(panel).toHaveCount(0);
-  await expect(page.locator("section[data-topic='Базы данных']")).toBeInViewport();
+  await expect(page.locator("section[data-topic='Продукты']")).toBeInViewport();
   // Escape from the open panel gives the focus back to the button that had opened it.
   const button = page.getByRole("button", { name: "Темы", exact: true });
   await button.click();
