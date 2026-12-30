@@ -392,7 +392,8 @@ function PanelPop({
 
 function topicHeadingOf(topic: string): HTMLButtonElement | null {
   const section = document.querySelector(`#${CSS.escape(topicId(topic))}`);
-  section?.scrollIntoView({ block: "start" });
+  const head = section?.querySelector<HTMLElement>(":scope .row.hd") ?? section;
+  head?.scrollIntoView({ block: "start" });
   return (
     section?.querySelector<HTMLButtonElement>(":scope .hd .nr") ??
     section?.querySelector<HTMLButtonElement>(":scope .hd button") ??

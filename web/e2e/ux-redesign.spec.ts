@@ -184,20 +184,49 @@ async function expectInsideBox(dialog: Locator, target: Locator): Promise<void> 
   );
 }
 
-test("overflowed topic dialog traps Tab and Shift+Tab, scrolls target into view, and focuses chosen topic", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 360, height: 800 });
+async function expectClearOfStickyBars(target: Locator): Promise<void> {
+  const bounds = await target.evaluate((element) => {
+    const head = document.querySelector(".shead")?.getBoundingClientRect().bottom ?? 0;
+    const all = document.querySelector(".row.all");
+    const stickyBottom =
+      all !== null && getComputedStyle(all).position === "sticky"
+        ? Math.max(head, all.getBoundingClientRect().bottom)
+        : head;
+    const footTop = document.querySelector(".sfoot")?.getBoundingClientRect().top ?? innerHeight;
+    const box = element.getBoundingClientRect();
+    return { top: box.top, bottom: box.bottom, stickyBottom, footTop };
+  });
+  expect(bounds.stickyBottom).toBeGreaterThan(0);
+  expect(bounds.top).toBeGreaterThanOrEqual(bounds.stickyBottom);
+  expect(bounds.bottom).toBeLessThanOrEqual(bounds.footTop);
+}
+
+async function openRateSheet(
+  page: Page,
+  size: { readonly width: number; readonly height: number },
+): Promise<void> {
+  await page.setViewportSize(size);
   await signInAs(page, ADMIN);
   await page.goto("/admin/person/denis-polyansky/rate");
   await ready(page);
-  // Constrain panel height so close button and last topic overflow vertically.
-  await page.addStyleTag({ content: ".pop.big.panel { max-height: 96px !important; }" });
+  await openAllTopics(page);
+}
+
+test("overflowed topic dialog traps Tab and Shift+Tab, scrolls target into view, and focuses chosen topic", async ({
+  page,
+}) => {
+  await openRateSheet(page, { width: 360, height: 800 });
+  // Constrain panel height so close button and last topic overflow, and leave room below for full scrolling.
+  await page.addStyleTag({
+    content:
+      ".pop.big.panel { max-height: 96px !important; } .sheet-main.wrap { padding-bottom: 100vh; }",
+  });
 
   await page.getByRole("button", { name: "Темы", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Темы" });
   const close = dialog.getByRole("button", { name: "Закрыть" });
   const topics = dialog.getByRole("navigation", { name: "Темы" }).getByRole("button");
+  const firstTopic = topics.first();
   const lastTopic = topics.last();
   await expect(close).toBeFocused();
   expect(await dialog.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
@@ -222,21 +251,48 @@ test("overflowed topic dialog traps Tab and Shift+Tab, scrolls target into view,
   await page.keyboard.press("Tab");
   await expect(close).toBeFocused();
 
+  // Picking a non-last topic scrolls its heading clear of the sticky header and focuses it.
+  await page.keyboard.press("Tab");
+  await expect(firstTopic).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  const libraryHeading = page.locator('section[data-topic="Library"] .hd .nr');
+  await expect(libraryHeading).toBeFocused();
+  await expectClearOfStickyBars(libraryHeading);
+
+  // Picking the last topic also focuses its heading clear of sticky bars.
+  await page.getByRole("button", { name: "Темы", exact: true }).click();
+  await expect(close).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(lastTopic).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(dialog).toHaveCount(0);
-  await expect(page.locator('section[data-topic="Продукты"] .hd .nr')).toBeFocused();
+  const productsHeading = page.locator('section[data-topic="Продукты"] .hd .nr');
+  await expect(productsHeading).toBeFocused();
+  await expectClearOfStickyBars(productsHeading);
+});
+
+test("desktop topic sidebar focuses chosen non-last topic below both sticky header and sheet axis", async ({
+  page,
+}) => {
+  await openRateSheet(page, { width: 1440, height: 900 });
+  await page.addStyleTag({ content: ".sheet-main.wrap { padding-bottom: 100vh; }" });
+  await page.locator("html").evaluate((root) => {
+    root.ownerDocument.defaultView?.scrollTo(0, root.ownerDocument.body.scrollHeight);
+  });
+
+  const libraryLink = page.locator("nav.toc:visible").getByRole("button", { name: /^Library/u });
+  await libraryLink.focus();
+  await page.keyboard.press("Enter");
+  const libraryHeading = page.locator('section[data-topic="Library"] .hd .nr');
+  await expect(libraryHeading).toBeFocused();
+  await expectClearOfStickyBars(libraryHeading);
 });
 
 test("mass refusal restores focus to opener or yields priority to confirmation", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await signInAs(page, ADMIN);
-  await page.goto("/admin/person/denis-polyansky/rate");
-  await ready(page);
-  await openAllTopics(page);
+  await openRateSheet(page, { width: 1440, height: 900 });
   // Keep shared E2E database clean while exercising offline local state.
   await page.context().setOffline(true);
 
