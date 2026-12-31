@@ -70,3 +70,20 @@ test("a missing remote object still checks the local history", (context) => {
   const input = update(commit(), "a".repeat(40));
   stopped(check(input), value);
 });
+
+test("an inline allow comment does not suppress a finding", (context) => {
+  const { base, write, commit, check } = repository(context);
+  const value = marker();
+  write(`token = "${value}" # gitleaks:allow\n`);
+  const input = update(commit(), base);
+  stopped(check(input), value);
+});
+
+test("a committed ignore file does not suppress a finding", (context) => {
+  const { base, write, commit, check } = repository(context);
+  const value = marker();
+  write("note.txt:github-pat:1\n", ".gitleaksignore");
+  write(`token = "${value}"\n`);
+  const input = update(commit(), base);
+  stopped(check(input), value);
+});

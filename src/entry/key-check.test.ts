@@ -37,6 +37,11 @@ test("the key check before commit stops a key, hides it and lets a clean edit pa
 
     assert.deepEqual(check("clean\n"), PASSED);
     assert.deepEqual(check(`token = "${key}"\n`), STOPPED);
+    assert.deepEqual(check(`token = "${key}" # gitleaks:allow\n`), STOPPED);
+    writeFileSync(path.join(folder, ".gitleaksignore"), "note.txt:github-pat:1\n");
+    git("add", ".gitleaksignore");
+    assert.deepEqual(check(`token = "${key}"\n`), STOPPED);
+    git("rm", "--quiet", "-f", ".gitleaksignore");
     // What `git -c color.ui=always commit` hands to its hooks, then the same through GIT_CONFIG_COUNT.
     const option = { GIT_CONFIG_PARAMETERS: "'color.ui=always'" };
     const counted = {

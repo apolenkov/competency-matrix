@@ -5,7 +5,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { browserCounts, browserMinimum, isVerified, unitCounts } from "./test-counts.ts";
+import {
+  browserCounts,
+  browserMinimum,
+  isVerified,
+  unitCounts,
+  withoutShard,
+} from "./test-counts.ts";
 
 const TAP = "# tests 3\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n";
 
@@ -80,8 +86,31 @@ const listed = process.argv.includes("--list");
 const shard = process.argv.some(arg => arg.startsWith("--shard"));
 const size = Number(listed ? (shard ? 17 : process.env.FULL) : process.env.RAN);
 const stats = { expected: listed ? 0 : size, skipped: listed ? size : 0, unexpected: 0, flaky: 0 };
-writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, JSON.stringify({ stats }));
+writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, JSON.stringify({ stats, errors: [] }));
 `;
+
+test("Playwright reports with errors are rejected", () => {
+  const stats = { expected: 55, unexpected: 0, flaky: 0, skipped: 0 };
+  assert.throws(
+    () => browserCounts(JSON.stringify({ stats, errors: [{ message: "boom" }] })),
+    /errors/u,
+  );
+  assert.throws(() => browserCounts(JSON.stringify({ stats, errors: "bad" })), /errors/u);
+});
+
+test("shard arguments are strictly validated before running the full list", () => {
+  assert.deepEqual(withoutShard(["--config", "a", "--shard=2/3"]), ["--config", "a"]);
+  assert.deepEqual(withoutShard(["--shard", "2/3", "--config", "a"]), ["--config", "a"]);
+  for (const invalid of [
+    ["--shard=0/2"],
+    ["--shard=3/2"],
+    ["--shard=abc"],
+    ["--shard"],
+    ["--shard=1/2", "--shard=2/2"],
+  ]) {
+    assert.throws(() => withoutShard(invalid), /shard/iu);
+  }
+});
 
 test("unequal shards require both a full inventory and exactly the selected tests", () => {
   const cwd = mkdtempSync(path.join(tmpdir(), "browser-gate-"));
