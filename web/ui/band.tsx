@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
+import { Icon } from "./picker/icon.tsx";
 import { type SectionTab, SectionTabs } from "./shell/section-tabs.tsx";
 import { TopBar } from "./shell/top-bar.tsx";
 
@@ -54,7 +55,7 @@ function Crumbs({ items }: { readonly items: readonly Crumb[] }): JSX.Element {
       {items.map(({ title, href }, index) => (
         // The same title may stand in two screens of one path, so the place in the way numbers them.
         <span key={`${String(index)} ${title}`} className="crumb">
-          {index > 0 && <span aria-hidden="true">›</span>}
+          {index > 0 && <Icon shape="right" />}
           {href === undefined ? (
             <span aria-current="page">{title}</span>
           ) : (

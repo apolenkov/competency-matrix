@@ -165,7 +165,7 @@ export function RoleScreen({ view, scale, nav, viewerId }: RoleScreenProperties)
   return (
     <>
       <Band nav={nav} crumbs={[]} title={view.name} />
-      <main className="wrap ad-page">
+      <main id="main-content" className="wrap ad-page">
         <div className="ask-place">
           <PageHead crumbs={[]} back={{ href: "/admin/roles", label: "Все роли" }}>
             <RoleTools tool={tool} isBusy={control.busy} onPick={setTool} />

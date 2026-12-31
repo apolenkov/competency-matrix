@@ -16,7 +16,7 @@
 .dg {
   padding: 1rem 1.25rem 0.5rem;
 }
-.dg h3 {
+.dg h2 {
   margin: 0 0 0.35rem;
 }
 @container page (min-width: 60rem) {
@@ -92,6 +92,7 @@
   border-right: 2px solid currentcolor;
   border-bottom: 2px solid currentcolor;
   transform: translateY(-0.125rem) rotate(45deg);
+  transition: transform 180ms var(--ease);
 }
 .dg-open[aria-expanded="true"] .dg-arr {
   transform: translateY(0.125rem) rotate(225deg);
@@ -104,11 +105,11 @@
 .dg-skills {
   margin-top: 0.6rem;
   padding: 0.75rem 1rem 0.25rem;
-  border-left: 3px solid var(--pri);
-  border-radius: 0 0.75rem 0.75rem 0;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
   background: var(--soft);
 }
-.dg-skills h4 {
+.dg-skills h3 {
   margin: 0;
   font-size: 0.875rem;
   overflow-wrap: anywhere;

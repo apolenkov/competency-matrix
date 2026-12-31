@@ -8,6 +8,7 @@ import { RATING_MODE } from "../../contract/rating-mode.ts";
 import { Avatar } from "../avatar.tsx";
 import { byLead, countText } from "../people/grouping.ts";
 import { Status } from "../people/status.tsx";
+import { Icon } from "../picker/icon.tsx";
 import { canRateNow, countedRows, memberWay, waitingFirst } from "./dashboard-model.ts";
 import { PeriodControl } from "./period-control.tsx";
 import { unratedPeople } from "./waiting-people.ts";
@@ -21,7 +22,14 @@ function Progress({ rows }: { readonly rows: Rows }): JSX.Element | null {
   const done = counted.filter((row) => row.assessed).length;
   const width = Math.round((done * WHOLE) / counted.length);
   return (
-    <span className="pr" aria-hidden="true">
+    <span
+      className="pr"
+      role="progressbar"
+      aria-valuenow={done}
+      aria-valuemin={0}
+      aria-valuemax={counted.length}
+      aria-label={`Оценено ${String(done)} из ${String(counted.length)}`}
+    >
       <b style={{ width: `${String(width)}%` }} />
     </span>
   );
@@ -47,7 +55,7 @@ function Member({ row, viewerId }: MemberProperties): JSX.Element {
       <span className="sum-name">{row.name}</span>
       {canRateNow(row, viewerId) ? <b className="sum-go now">{action}</b> : <Status row={row} />}
       <span className="sum-open" aria-hidden="true">
-        ›
+        <Icon shape="right" />
       </span>
     </Link>
   );
@@ -119,7 +127,7 @@ export function PeriodView({ rows: listed, period, viewerId }: Properties): JSX.
   const groups = byLead(rows);
   const waiting = unratedPeople(listed, viewerId).map((row) => row.name);
   return (
-    <main className="wrap ad-page">
+    <main id="main-content" className="wrap ad-page">
       <section className="card pad sum-total">
         <h2>{countText(rows)}</h2>
         <Progress rows={rows} />

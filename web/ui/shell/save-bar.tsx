@@ -20,10 +20,10 @@ export function SaveBar({ what, isBusy, onSave, onCancel }: SaveBarProperties): 
     <div className="sbar" role="region" aria-label="Сохранение">
       <div className="sbw">
         <span>{what}</span>
-        <button type="button" className="pri" disabled={isBusy} onClick={onSave}>
+        <button type="button" className="btn p" disabled={isBusy} onClick={onSave}>
           Сохранить
         </button>
-        <button type="button" disabled={isBusy} onClick={onCancel}>
+        <button type="button" className="btn" disabled={isBusy} onClick={onCancel}>
           Отмена
         </button>
       </div>

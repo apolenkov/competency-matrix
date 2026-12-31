@@ -40,10 +40,11 @@ function CorrectionText({
   return (
     <textarea
       className="inp"
+      name="correction-reason"
       rows={1}
       disabled={busy}
       aria-label={`Почему меняете оценку: ${skillName}`}
-      placeholder="Почему меняете оценку"
+      placeholder="Почему меняете оценку…"
       value={text}
       onChange={(event) => {
         onText(event.target.value);

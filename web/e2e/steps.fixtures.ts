@@ -172,10 +172,12 @@ export async function answerAndSend(page: Page): Promise<void> {
 
 /**
 The analyst opens one person's analysis: the list of people stands on the screen at any width,
-and the row of the person is a button whose label starts with the name.
+and the row of the person is a link whose label starts with the name.
 */
 export async function openAnalysis(page: Page, name: string): Promise<void> {
-  await page.getByRole("button", { name: new RegExp(`^${name}, `, "u") }).click();
+  await page.getByRole("link", { name: new RegExp(`^${name}, `, "u") }).click();
+  await expect(page.getByRole("region", { name: `Анализ: ${name}` })).toBeVisible();
+  await ready(page);
 }
 
 const windows = new TextDecoder("windows-1252").decode(

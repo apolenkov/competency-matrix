@@ -45,7 +45,7 @@ for (const size of [100, 160]) {
     await phone(page, size);
     await look(page, `${suffix}-list`);
     const search = page.getByRole("searchbox", { name: "Найти человека" });
-    await expect(search).toHaveAttribute("placeholder", "Поиск");
+    await expect(search).toHaveAttribute("placeholder", "Поиск…");
     const field = required(await search.boundingBox());
     for (const name of [/^Фильтры$/u, /Новый человек$/u]) {
       const button = required(await page.getByRole("button", { name }).boundingBox());

@@ -132,6 +132,7 @@
   max-width: 24rem;
   max-height: 20rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
   gap: 0.15rem;
   border: 1px solid var(--field);
   border-radius: 0.5rem;
@@ -149,6 +150,7 @@
   border-radius: 0.5rem;
   text-align: left;
   overflow-wrap: break-word;
+  transition: background-color var(--dur) var(--ease);
 }
 
 /* The last line is not a person of the list: it opens the form of a new one. */

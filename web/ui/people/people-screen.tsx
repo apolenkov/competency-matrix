@@ -91,7 +91,7 @@ export function PeopleScreen({ list, nav, viewerId }: PeopleScreenProperties): J
   return (
     <>
       <Band nav={nav} crumbs={[]} title="Люди" sub={countText(rows)} />
-      <main className="wrap ad-page pl-page pl-people">
+      <main id="main-content" className="wrap ad-page pl-page pl-people">
         <Problem text={control.problem} />
         <div className="card pad pl-bar">
           <Filters rows={list.rows} view={view} onChange={change} />

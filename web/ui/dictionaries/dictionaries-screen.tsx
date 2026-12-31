@@ -95,7 +95,7 @@ export function DictionariesScreen({
   return (
     <>
       <Band nav={nav} crumbs={[]} title="Справочники" />
-      <main className="wrap ad-page">
+      <main id="main-content" className="wrap ad-page">
         <Problem text={control.problem} />
         <Books kinds={kinds} books={books} control={control} />
         <DeletedEntries entries={deleted} control={control} isOpen={isDeletedOpen} />

@@ -40,10 +40,11 @@
   background: var(--hover);
 }
 .csep {
+  display: inline-flex;
+  align-items: center;
   flex: none;
-  margin: 0 0.3rem;
+  margin: 0 0.25rem;
   color: var(--mute);
-  font-weight: 600;
 }
 /* The last step is the screen itself and speaks as its title. */
 .cnow {
@@ -76,10 +77,10 @@
   width: max(2.75rem, 44px);
   min-height: max(2.75rem, 44px);
   border: 0;
-  border-radius: 0.8rem;
+  border-radius: 0.5rem;
   background: none;
   color: var(--ink);
-  transition: background 0.16s;
+  transition: background-color var(--dur) var(--ease);
 }
 .ib:hover:not(:disabled) {
   background: var(--hover);
@@ -90,6 +91,7 @@
 .ib:disabled {
   background: var(--off);
   color: var(--mute);
+  cursor: not-allowed;
 }
 .ib.ibt {
   width: auto;
@@ -99,35 +101,6 @@
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
-}
-
-/* The one main button of a screen, in red, like the main action of the mockup. */
-.pri {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-height: max(2.75rem, 44px);
-  padding: 0.4rem 1.1rem;
-  border: 1px solid var(--red);
-  border-radius: 0.5rem;
-  background: var(--red);
-  color: #fff;
-  font-weight: 600;
-  white-space: nowrap;
-  text-align: center;
-  transition:
-    background 0.16s,
-    border-color 0.16s;
-}
-.pri:hover:not(:disabled) {
-  background: var(--red-press);
-  border-color: var(--red-press);
-}
-.pri:disabled {
-  background: var(--off);
-  border-color: var(--off);
-  color: var(--mute);
 }
 
 /* The question on the spot: the words, then the two answers side by side and of one width. */
@@ -230,26 +203,8 @@
   flex: 1 1 auto;
   font-weight: 600;
 }
-.sbw button:not(.pri) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.sbw .btn {
   min-height: max(2.75rem, 44px);
-  padding: 0.4rem 1.1rem;
-  border: 1px solid var(--pri);
-  border-radius: 0.5rem;
-  background: var(--card);
-  color: var(--pri);
-  font-weight: 600;
-  transition: background 0.16s;
-}
-.sbw button:hover:not(:disabled, .pri) {
-  background: var(--hover);
-}
-.sbw button:disabled {
-  background: var(--off);
-  border-color: var(--off);
-  color: var(--mute);
 }
 
 /* Phone: the way and the actions each take a line of their own, the fields read from 16 px. */

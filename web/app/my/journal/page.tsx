@@ -18,7 +18,7 @@ export default async function MyJournalPage(): Promise<JSX.Element> {
       <Band nav={navOf(viewer, "my-journal")} crumbs={[]} title="Мой журнал" />
       {/* The ad-page class takes away the browser's list indent: the lines stand as in the
           journal of the card. */}
-      <main className="wrap ad-page">
+      <main id="main-content" className="wrap ad-page">
         {hasSheet && (
           <Link className="btn" href="/my/rating#sheet-history">
             История самооценки

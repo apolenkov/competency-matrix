@@ -163,7 +163,14 @@
   .sfoot .bar .btn {
     min-height: 44px;
     padding: 0.25rem;
+    font-size: 0.75rem;
     line-height: 1.25;
+  }
+  .k {
+    font-size: 0.6875rem;
+  }
+  .k.v0 {
+    font-size: 0.5625rem;
   }
   .shead .strip {
     height: 0.4rem;

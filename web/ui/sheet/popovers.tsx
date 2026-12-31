@@ -6,11 +6,13 @@ import {
   type RefObject,
   useEffect,
   useEffectEvent,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 
+import { Icon } from "../picker/icon.tsx";
 import { MassDialog } from "./mass-dialog.tsx";
 import { type Item, LEVEL_NAMES, topicId, topicNote } from "./model.ts";
 import { SkillNote } from "./skill-note.tsx";
@@ -97,24 +99,107 @@ function useAnchored(anchor: HTMLElement, onClose: () => void): RefObject<HTMLDi
   return box;
 }
 
-function PopFrame({
-  className,
+const FOCUSABLE = [
+  "a[href]",
+  "button:not(:disabled)",
+  "input:not(:disabled)",
+  "select:not(:disabled)",
+  "textarea:not(:disabled)",
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
+function focusableIn(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((node) =>
+    node.checkVisibility(),
+  );
+}
+
+function edgeOf(items: readonly HTMLElement[], isBack: boolean): HTMLElement | null {
+  return items.at(isBack ? -1 : 0) ?? null;
+}
+
+function isBoundary(box: HTMLElement, items: readonly HTMLElement[], isBack: boolean): boolean {
+  const current = document.activeElement;
+  if (current === box || !box.contains(current)) return true;
+  const boundary: Element | null = edgeOf(items, !isBack);
+  return current === boundary;
+}
+
+function nextFocus(event: KeyboardEvent, box: HTMLElement): HTMLElement | null {
+  const items = focusableIn(box);
+  if (items.length === 0) return box;
+  return isBoundary(box, items, event.shiftKey) ? (edgeOf(items, event.shiftKey) ?? box) : null;
+}
+
+function trapTab(event: KeyboardEvent, box: HTMLElement | null): void {
+  if (box === null || event.key !== "Tab") return;
+  const target = nextFocus(event, box);
+  if (target === null) return;
+  event.preventDefault();
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "nearest" });
+}
+
+function initialTarget(box: HTMLElement): HTMLElement {
+  const field = box.querySelector<HTMLElement>("textarea, input, select");
+  return field ?? focusableIn(box)[0] ?? box;
+}
+
+function useDialogFocus(box: RefObject<HTMLDivElement | null>): void {
+  useEffect(() => {
+    const node = box.current;
+    if (node === null) return;
+    initialTarget(node).focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent): void => {
+      trapTab(event, box.current);
+    };
+    node.addEventListener("keydown", onKey);
+    return () => {
+      node.removeEventListener("keydown", onKey);
+    };
+  }, [box]);
+}
+
+function PopHead({
+  titleId,
   label,
-  anchor,
   onClose,
-  children,
-}: PopFrameProperties): JSX.Element {
+}: {
+  readonly titleId: string;
+  readonly label: string;
+  readonly onClose: () => void;
+}): JSX.Element {
+  return (
+    <div className="pop-head">
+      <h2 id={titleId}>{label}</h2>
+      <button type="button" className="pop-close" aria-label="Закрыть" onClick={onClose}>
+        <Icon shape="close" />
+      </button>
+    </div>
+  );
+}
+
+function PopFrame(properties: PopFrameProperties): JSX.Element {
+  const { className, label, anchor, onClose, children } = properties;
   const box = useAnchored(anchor, onClose);
+  const titleId = useId();
+  useDialogFocus(box);
+  const dismiss = (): void => {
+    onClose();
+    anchor.focus({ preventScroll: true });
+  };
   return (
     <>
+      <div className="pop-veil" onClick={dismiss} />
       <div
-        className="pop-veil"
-        onClick={() => {
-          onClose();
-          anchor.focus({ preventScroll: true });
-        }}
-      />
-      <div ref={box} className={className} role="dialog" aria-label={label}>
+        ref={box}
+        className={className}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
+        <PopHead titleId={titleId} label={label} onClose={dismiss} />
         {children}
       </div>
     </>
@@ -155,7 +240,6 @@ function TopicPop({
         state.closePop();
       }}
     >
-      <h3>{pop.name}</h3>
       <p>{orNothing(about)}</p>
       {topic !== undefined && topic.total > 0 && <p className="sub small">{topicNote(topic)}</p>}
     </PopFrame>
@@ -212,52 +296,44 @@ interface ReasonBoxState {
   readonly setReason: (reason: string) => void;
 }
 
-function CannotForm({
-  state,
-  scope,
-  name,
-  reason,
-  setReason,
-}: {
+interface CannotScope {
   readonly state: SheetState;
   readonly scope: "sheet" | "group" | "topic";
   readonly name: string | null;
-} & ReasonBoxState): JSX.Element {
+  readonly anchor: HTMLElement;
+}
+
+function CannotForm(properties: CannotScope & ReasonBoxState): JSX.Element {
+  const { state, scope, name, anchor, reason, setReason } = properties;
   return (
     <div className="cannot">
       <p className="sub">Причина попадёт ко всем навыкам раздела разом.</p>
       <textarea
         className="inp"
+        name="cannot-reason"
         rows={3}
-        placeholder="Почему не можете оценить"
+        placeholder="Почему не можете оценить…"
         aria-label="Почему не можете оценить"
         value={reason}
         onChange={(event) => {
           setReason(event.target.value);
         }}
       />
-      <CannotSend state={state} scope={scope} name={name} reason={reason} />
+      <CannotSend state={state} scope={scope} name={name} anchor={anchor} reason={reason} />
     </div>
   );
 }
 
-function CannotSend({
-  state,
-  scope,
-  name,
-  reason,
-}: {
-  readonly state: SheetState;
-  readonly scope: "sheet" | "group" | "topic";
-  readonly name: string | null;
-  readonly reason: string;
-}): JSX.Element {
+function CannotSend(properties: CannotScope & { readonly reason: string }): JSX.Element {
+  const { state, scope, name, anchor, reason } = properties;
   return (
     <button
       type="button"
       className="btn p"
       disabled={reason.trim() === ""}
       onClick={() => {
+        // Restore focus before closing; if bulkCannot opens a confirmation, its effect takes focus.
+        if (anchor.isConnected) anchor.focus({ preventScroll: true });
         state.bulkCannot(scope, name, reason.trim());
         state.closePop();
       }}
@@ -267,18 +343,9 @@ function CannotSend({
   );
 }
 
-function CannotAsk({
-  state,
-  scope,
-  name,
-}: {
-  readonly state: SheetState;
-  readonly scope: "sheet" | "group" | "topic";
-  readonly name: string | null;
-}): JSX.Element {
+function CannotAsk(properties: CannotScope): JSX.Element {
   const [reason, setReason] = useState("");
-  const reasonBox: ReasonBoxState = { reason, setReason };
-  return <CannotForm state={state} scope={scope} name={name} {...reasonBox} />;
+  return <CannotForm {...properties} reason={reason} setReason={setReason} />;
 }
 
 function CannotPop({
@@ -297,8 +364,7 @@ function CannotPop({
         state.closePop();
       }}
     >
-      <h3>Не могу оценить</h3>
-      <CannotAsk state={state} scope={pop.scope} name={pop.name} />
+      <CannotAsk state={state} scope={pop.scope} name={pop.name} anchor={pop.anchor} />
     </PopFrame>
   );
 }
@@ -324,6 +390,17 @@ function PanelPop({
   );
 }
 
+function topicHeadingOf(topic: string): HTMLButtonElement | null {
+  const section = document.querySelector(`#${CSS.escape(topicId(topic))}`);
+  const head = section?.querySelector<HTMLElement>(":scope .row.hd") ?? section;
+  head?.scrollIntoView({ block: "start" });
+  return (
+    section?.querySelector<HTMLButtonElement>(":scope .hd .nr") ??
+    section?.querySelector<HTMLButtonElement>(":scope .hd button") ??
+    null
+  );
+}
+
 /**
 The list of topics: the panel under the topics button and the column that stands to
 the left of the canvas on a wide screen are the same list, written once here. A press opens the
@@ -340,7 +417,7 @@ export function TocNav({
     state.openTopic(topic);
     state.closePop();
     requestAnimationFrame(() => {
-      document.querySelector(`#${CSS.escape(topicId(topic))}`)?.scrollIntoView({ block: "start" });
+      topicHeadingOf(topic)?.focus({ preventScroll: true });
     });
   };
   return (

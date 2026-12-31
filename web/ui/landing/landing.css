@@ -86,7 +86,9 @@
   color: var(--pri);
   font-weight: 600;
   white-space: nowrap;
-  transition: background 0.12s;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
 }
 .land .btn:hover {
   background: var(--soft);
@@ -240,7 +242,7 @@
   border: 1px solid var(--lc-fld);
   border-radius: 0.5rem;
   padding: 0 0.75rem;
-  background: #fff;
+  background: var(--card);
   font-size: 1rem;
 }
 .lc-box .lc-pw {
@@ -260,6 +262,13 @@
   place-items: center;
   color: var(--mute);
   border-radius: 0.5rem;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+.lc-eye:hover {
+  background: var(--soft);
+  color: var(--lc-ink);
 }
 /* The place of the error stands from the start: the password answers about the whole pair, so room for two
    lines is kept even while the line is empty, and nothing ever moves. */
@@ -369,6 +378,12 @@
   padding: 0 0.875rem;
   font-weight: 600;
   color: #fff;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+.lc-when button:hover:not([aria-pressed="true"]) {
+  background: var(--well);
 }
 .lc-when button[aria-pressed="true"] {
   background: #fff;
@@ -561,6 +576,8 @@
 @media (prefers-reduced-motion: reduce) {
   .land * {
     transition: none !important;
+  }
+  .land .lc-spin {
     animation-duration: 2s !important;
   }
 }

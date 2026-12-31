@@ -21,7 +21,7 @@ export default async function MyRatingPage(): Promise<JSX.Element> {
     <>
       <Band nav={nav} crumbs={[]} title="Моя оценка" sub="Сейчас вашу оценку не собирают." />
       {viewer.isAssessed && (
-        <main className="wrap">
+        <main id="main-content" className="wrap">
           <RatingGuide />
           <OwnSkills skills={skills} viewerId={viewerId} />
         </main>

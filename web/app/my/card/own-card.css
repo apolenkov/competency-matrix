@@ -67,9 +67,10 @@
 @container own-card (max-width: 15rem) {
   /* Leave room for a patronymic without making the name smaller than the body text. */
   .own-card-name {
-    font-size: clamp(1rem, 11cqi, 1.6rem);
+    font-size: 1.25rem;
   }
 
+  .sk .own-card-name,
   .sk .own-card-fact:first-child .own-card-value {
     min-block-size: 2lh;
   }

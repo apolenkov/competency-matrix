@@ -52,7 +52,7 @@ export function LandingScreen(properties: SignInCardProperties): JSX.Element {
   return (
     <div className="land">
       <LandingHead />
-      <main className="lc-wrap lc-hero">
+      <main id="main-content" className="lc-wrap lc-hero">
         <h1>
           {"Всё, что вы умеете, "}
           <span>{`на${NO_BREAK_SPACE}одной карте`}</span>

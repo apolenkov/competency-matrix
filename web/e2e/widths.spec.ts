@@ -183,9 +183,10 @@ test("a topic is found in the panel and the canvas jumps to it on a phone", asyn
   // The one whose sheet is still open for rating; a sent sheet has nothing to rate.
   await signInAs(page, "Денис Полянский");
   const panel = await openTopics(page);
-  await expect(panel.getByRole("button")).not.toHaveCount(1);
+  const topics = panel.getByRole("navigation", { name: "Темы" }).getByRole("button");
+  expect(await topics.count()).toBeGreaterThan(1);
   await page.screenshot({ path: `${SHOTS}/topics-360.png`, animations: "disabled" });
-  const found = panel.getByRole("button", { name: /^Продукты/u }).first();
+  const found = topics.filter({ hasText: /^Продукты/u }).first();
   await expect(found).toBeVisible();
   await found.click();
   await expect(panel).toHaveCount(0);
@@ -242,7 +243,7 @@ for (const text of [100, 160]) {
     const bottom = (box?.y ?? 0) + (box?.height ?? 0);
     expect(bottom, "the panel goes under the window").toBeLessThanOrEqual(800);
     // The panel scrolls inside itself, so the last topic is reachable without moving the sheet.
-    const last = panel.getByRole("button").last();
+    const last = panel.getByRole("navigation", { name: "Темы" }).getByRole("button").last();
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ ratio: 0.99 });
     await expect(panel).toBeVisible();

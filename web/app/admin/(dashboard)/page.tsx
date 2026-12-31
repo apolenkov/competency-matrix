@@ -21,7 +21,7 @@ export default async function AdminPeriodPage(): Promise<JSX.Element> {
     <>
       <Band nav={nav} crumbs={[]} title="Дашборд" sub={sub} />
       {period === null ? (
-        <main className="wrap ad-page">
+        <main id="main-content" className="wrap ad-page">
           <PeriodControl period={null} viewerId={viewer.personId} hasPastResults={hasPastResults} />
         </main>
       ) : (

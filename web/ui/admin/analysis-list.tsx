@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { JSX } from "react";
 
 import type { AdminRow, AdminSheet, AnalysisRole, Verdict } from "../../contract/admin.ts";
+import { Icon } from "../picker/icon.tsx";
 import { TextField } from "../shell/text-field.tsx";
 import {
   AGREEMENT_FILTERS,
@@ -220,24 +220,32 @@ interface SortProperties {
   readonly onSort: (by: PeopleSort) => void;
 }
 
-function arrowOf(isActive: boolean, isAscending: boolean): string {
-  if (!isActive) return "";
-  return isAscending ? " ↑" : " ↓";
+function sortDirection(isActive: boolean, isAscending: boolean): "asc" | "desc" | undefined {
+  if (!isActive) return undefined;
+  return isAscending ? "asc" : "desc";
+}
+
+function sortLabel(title: string, direction: "asc" | "desc" | undefined): string | undefined {
+  if (direction === undefined) return undefined;
+  return direction === "asc" ? `${title}, по возрастанию` : `${title}, по убыванию`;
 }
 
 function SortButton({ order, by, title, wide = false, onSort }: SortProperties): JSX.Element {
   const isActive = order.by === by;
+  const direction = sortDirection(isActive, order.isAscending);
   return (
     <button
       type="button"
       className={wide ? "al-sort wide" : "al-sort"}
       aria-pressed={isActive}
+      aria-label={sortLabel(title, direction)}
+      data-order={direction}
       onClick={() => {
         onSort(by);
       }}
     >
       {title}
-      {arrowOf(isActive, order.isAscending)}
+      {direction !== undefined && <Icon shape={direction === "asc" ? "arrowUp" : "arrowDown"} />}
     </button>
   );
 }
@@ -253,6 +261,9 @@ function ListHead({ zones, order, onSort }: HeadProperties): JSX.Element {
     <div className="al-row al-head">
       <span>Человек</span>
       <ScaleAxis zones={zones} />
+      <span className="al-sort-lbl" aria-hidden="true">
+        Сортировка:
+      </span>
       <SortButton order={order} by="points" title="Балл" onSort={onSort} />
       <SortButton order={order} by="differences" title="Расхождений" wide onSort={onSort} />
       <SortButton order={order} by="verdict" title="Итог" onSort={onSort} />
@@ -284,23 +295,15 @@ function RowLine({
   isClosed,
   href,
 }: ScaleProperties & { readonly href: string }): JSX.Element {
-  const router = useRouter();
   return (
     <li>
-      <button
-        type="button"
-        className="al-row"
-        aria-label={ariaOf(row, isClosed)}
-        onClick={() => {
-          router.push(href);
-        }}
-      >
+      <Link className="al-row" prefetch={false} href={href} aria-label={ariaOf(row, isClosed)}>
         <NameLine row={row} isClosed={isClosed} />
         <ScaleCell row={row} zones={zones} isClosed={isClosed} />
         <span className="al-num">{row.points === null ? "" : formatPoints(row.points)}</span>
         <span className="al-diffs">{row.differences ?? ""}</span>
         <VerdictCell row={row} />
-      </button>
+      </Link>
     </li>
   );
 }
@@ -324,7 +327,7 @@ function Search({
       label={<span className="sr">Найти человека</span>}
       labelClassName="al-search"
       inputClassName="ad-input al-find"
-      placeholder="Имя или роль"
+      placeholder="Имя или роль…"
       value={query}
       onChange={onQuery}
     />
@@ -517,6 +520,7 @@ export function AnalysisSide({ sheet, selectedId, view }: AnalysisSideProperties
         <Link
           key={row.reviewId}
           className="al-siderow"
+          prefetch={false}
           href={hrefOf(row, view)}
           aria-current={row.reviewId === selectedId ? "true" : undefined}
         >

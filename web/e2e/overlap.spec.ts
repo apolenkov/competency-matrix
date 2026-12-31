@@ -38,7 +38,7 @@ test("a long name of a topic stays inside the ground of its skills", async ({ pa
     .getByRole("button", { name: /^Навыки темы/u })
     .first()
     .click();
-  const heading = page.locator(".dg-skills h4").first();
+  const heading = page.locator(".dg-skills h3").first();
   await expect(heading).toBeVisible();
   const { text, room } = await heading.evaluate((element) => {
     element.append("ИнтеграцияМикросервисныхПриложенийСКорпоративнымиСистемами");
