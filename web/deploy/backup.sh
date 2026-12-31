@@ -30,7 +30,12 @@ SQL
 baseline() {
   psql --dbname="$1" -XqAt --set=ON_ERROR_STOP=1 <<'SQL'
 SELECT encode(
-  sha256(convert_to(string_agg(migration_name || ':' || checksum, E'\n' ORDER BY migration_name), 'UTF8')),
+  sha256(
+    convert_to(
+      string_agg(migration_name || ':' || checksum, E'\n' ORDER BY started_at, finished_at, migration_name),
+      'UTF8'
+    )
+  ),
   'hex'
 )
 FROM "_prisma_migrations"
@@ -38,6 +43,7 @@ HAVING count(*) > 0
   AND bool_and(
     migration_name IS NOT NULL
     AND length(migration_name) > 0
+    AND started_at IS NOT NULL
     AND finished_at IS NOT NULL
     AND rolled_back_at IS NULL
     AND length(checksum) = 64

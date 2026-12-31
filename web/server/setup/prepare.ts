@@ -26,9 +26,9 @@ async function verified(client: PrismaClient): Promise<Prepared> {
   try {
     const expected = await loadMigrations(MIGRATIONS);
     const rows = await client.$queryRaw<AppliedPrismaMigration[]>`
-        SELECT "migration_name", "checksum", "finished_at", "rolled_back_at"
+        SELECT "migration_name", "checksum", "started_at", "finished_at", "rolled_back_at"
         FROM "_prisma_migrations"
-        ORDER BY "migration_name"`;
+        ORDER BY "started_at", "finished_at", "migration_name"`;
     if (!isPrismaHistoryValid(rows, expected)) throw new Error("Incompatible database migration");
     return { client, close: () => client.$disconnect() };
   } catch (error) {

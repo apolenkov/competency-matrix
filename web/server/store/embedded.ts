@@ -23,6 +23,7 @@ export interface MigrationFile {
 export interface AppliedPrismaMigration {
   readonly migration_name: string;
   readonly checksum: string;
+  readonly started_at: Date | string | null;
   readonly finished_at: Date | string | null;
   readonly rolled_back_at: Date | string | null;
 }
@@ -67,6 +68,7 @@ export function isPrismaHistoryValid(
     return (
       row?.migration_name === migration.name &&
       row.checksum === migration.checksum &&
+      row.started_at !== null &&
       row.finished_at !== null &&
       row.rolled_back_at === null
     );
