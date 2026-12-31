@@ -4,7 +4,15 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { browserCounts, type Counts, isVerified, unitCounts } from "./test-counts.ts";
+import {
+  browserCounts,
+  browserMinimum,
+  type Counts,
+  isVerified,
+  shardMinimum,
+  unitCounts,
+  withoutShard,
+} from "./test-counts.ts";
 
 const MAX_REPORT_BYTES = 33_554_432;
 
@@ -24,13 +32,18 @@ function unit(arguments_: readonly string[]): Result {
   return { counts: unitCounts(result.stdout), passed: result.status === 0 };
 }
 
-function browser(arguments_: readonly string[]): Result {
+function playwright(arguments_: readonly string[], isList: boolean): Result {
   const folder = mkdtempSync(path.join(tmpdir(), "browser-test-result-"));
   try {
     const report = path.join(folder, "result.json");
     const result = spawnSync(
       process.execPath,
-      ["node_modules/@playwright/test/cli.js", "test", "--reporter=list,json", ...arguments_],
+      [
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        ...arguments_,
+        ...(isList ? ["--list", "--reporter=json"] : ["--reporter=list,json"]),
+      ],
       {
         env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_FILE: report },
         stdio: "inherit",
@@ -43,15 +56,43 @@ function browser(arguments_: readonly string[]): Result {
   }
 }
 
-function main(): void {
-  const [mode, floor, ...arguments_] = process.argv.slice(2);
-  const minimum = Number(floor);
-  if (!Number.isSafeInteger(minimum) || minimum <= 0 || (mode !== "unit" && mode !== "browser")) {
-    throw new Error("Usage: node src/entry/test-gate.ts unit|browser <minimum> [test arguments]");
+function listed(options: readonly string[]): number {
+  const result = playwright(options, true);
+  if (!result.passed) throw new Error("Playwright could not list tests");
+  return result.counts.total;
+}
+
+function verify(result: Result, minimum: number, isExact = false): void {
+  const { counts, passed } = result;
+  console.log(
+    `Test gate: ${JSON.stringify(counts)}, ${isExact ? "expected" : "minimum"}=${String(minimum)}`,
+  );
+  if (!passed || !isVerified(counts, minimum) || (isExact && counts.total !== minimum))
+    process.exitCode = 1;
+}
+
+function browser(options: readonly string[]): void {
+  const full = withoutShard(options);
+  const minimum = browserMinimum(process.env);
+  if (full.length === options.length) {
+    verify(playwright(options, false), minimum);
+    return;
   }
-  const { counts, passed } = mode === "unit" ? unit(arguments_) : browser(arguments_);
-  console.log(`Test gate: ${JSON.stringify(counts)}, minimum=${String(minimum)}`);
-  if (!passed || !isVerified(counts, minimum)) process.exitCode = 1;
+  const expected = shardMinimum(listed(full), listed(options), minimum);
+  verify(playwright(options, false), expected, true);
+}
+
+function main(): void {
+  const [mode, ...options] = process.argv.slice(2);
+  if (mode === "browser") {
+    browser(options);
+    return;
+  }
+  const minimum = Number(options.shift());
+  if (mode !== "unit" || !Number.isSafeInteger(minimum) || minimum <= 0) {
+    throw new Error("Usage: node src/entry/test-gate.ts unit <minimum> | browser [test arguments]");
+  }
+  verify(unit(options), minimum);
 }
 
 if (import.meta.main) main();

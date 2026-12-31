@@ -11,3 +11,14 @@ with fictional data. Never attach real skill assessments, personal records, data
 credentials, or tokens.
 
 Use an isolated local training instance for verification, not a live system.
+
+## Web deployments
+
+Keep the training instance and its sample accounts separate from work data. For work mode,
+use a dedicated PostgreSQL database and the public HTTPS address of the application. Configure
+the trusted proxy count for the actual deployment. Keep session cookies, identity provider
+configuration and one-time password links private. Sign out on shared devices.
+
+Treat assessment history, exported workbooks and backups as personal records. Limit access
+to the people responsible for the assessment. Store backups outside the repository, restrict
+access and verify restoration in an isolated environment before relying on them.

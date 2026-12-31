@@ -32,35 +32,46 @@ commit-msg:
 # A constant file keeps each job enabled when lefthook sees no push files (an empty commit, a branch
 # deletion, a branch that is not checked out); the command ignores it.
 pre-push:
-  parallel: true
-  commands:
-    format:
+  piped: true
+  jobs:
+    - name: outgoing
       files: echo package.json
-      run: ": {files} && node --run format"
-    lint:
+      use_stdin: true
+      run: ": {files} && node src/entry/push/verify.ts before"
+    - group:
+        parallel: true
+        jobs:
+          - name: format
+            files: echo package.json
+            run: ": {files} && node --run format"
+          - name: lint
+            files: echo package.json
+            run: ": {files} && node --run lint"
+          - name: typecheck
+            files: echo package.json
+            run: ": {files} && node --run typecheck"
+          - name: layers
+            files: echo package.json
+            run: ": {files} && node --run layers"
+          - name: ls-lint
+            files: echo package.json
+            run: ": {files} && node --run ls-lint"
+          - name: unused
+            files: echo package.json
+            run: ": {files} && node --run unused"
+          - name: copies
+            files: echo package.json
+            run: ": {files} && node --run copies"
+          - name: spell
+            files: echo package.json
+            run: ": {files} && node --run spell"
+          - name: standards
+            files: echo package.json
+            run: ": {files} && node --run standards:verify"
+          - name: test
+            files: echo package.json
+            run: ": {files} && node --run test"
+    - name: recheck
       files: echo package.json
-      run: ": {files} && node --run lint"
-    typecheck:
-      files: echo package.json
-      run: ": {files} && node --run typecheck"
-    layers:
-      files: echo package.json
-      run: ": {files} && node --run layers"
-    ls-lint:
-      files: echo package.json
-      run: ": {files} && node --run ls-lint"
-    unused:
-      files: echo package.json
-      run: ": {files} && node --run unused"
-    copies:
-      files: echo package.json
-      run: ": {files} && node --run copies"
-    spell:
-      files: echo package.json
-      run: ": {files} && node --run spell"
-    standards:
-      files: echo package.json
-      run: ": {files} && node --run standards:verify"
-    test:
-      files: echo package.json
-      run: ": {files} && node --run test"
+      use_stdin: true
+      run: ": {files} && node src/entry/push/verify.ts after"
