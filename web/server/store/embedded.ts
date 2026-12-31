@@ -14,17 +14,30 @@ export async function openEmbedded(folder?: string): Promise<PGlite> {
   return PGlite.create(folder);
 }
 
-async function migrations(folder: string) {
+export interface MigrationFile {
+  readonly name: string;
+  readonly sql: string;
+  readonly checksum: string;
+}
+
+export interface AppliedPrismaMigration {
+  readonly migration_name: string;
+  readonly checksum: string;
+  readonly finished_at: Date | string | null;
+  readonly rolled_back_at: Date | string | null;
+}
+
+export async function loadMigrations(folder: string): Promise<ReadonlyMap<string, MigrationFile>> {
   const entries = await readdir(folder, { withFileTypes: true });
   const files = entries
     .filter((entry) => entry.isDirectory())
     .map(({ name }) => name)
     .toSorted((a, b) => a.localeCompare(b));
-  const changes = new Map<string, { sql: string; checksum: string }>();
+  const changes = new Map<string, MigrationFile>();
   for (const name of files) {
     const sql = await readFile(path.join(folder, name, "migration.sql"), "utf8");
     const checksum = createHash("sha256").update(sql).digest("hex");
-    changes.set(name, { sql, checksum });
+    changes.set(name, { name, sql, checksum });
   }
   return changes;
 }
@@ -35,10 +48,7 @@ interface Applied {
   checksum: string;
 }
 
-function isConsistent(
-  applied: Applied[],
-  changes: Awaited<ReturnType<typeof migrations>>,
-): boolean {
+function isConsistent(applied: Applied[], changes: ReadonlyMap<string, MigrationFile>): boolean {
   const names = changes.keys().toArray();
   return applied.every(
     ({ name, checksum }, index) =>
@@ -46,8 +56,25 @@ function isConsistent(
   );
 }
 
+export function isPrismaHistoryValid(
+  applied: readonly AppliedPrismaMigration[],
+  expected: ReadonlyMap<string, MigrationFile>,
+): boolean {
+  const ordered = expected.values().toArray();
+  if (ordered.length === 0 || applied.length !== ordered.length) return false;
+  return ordered.every((migration, index) => {
+    const row = applied[index];
+    return (
+      row?.migration_name === migration.name &&
+      row.checksum === migration.checksum &&
+      row.finished_at !== null &&
+      row.rolled_back_at === null
+    );
+  });
+}
+
 export async function hasOnlyKnownMigrations(database: PGlite, folder: string): Promise<boolean> {
-  const changes = await migrations(folder);
+  const changes = await loadMigrations(folder);
   try {
     const { rows } = await database.query<Applied>(HISTORY);
     return rows.length > 0 && isConsistent(rows, changes);
@@ -58,7 +85,7 @@ export async function hasOnlyKnownMigrations(database: PGlite, folder: string): 
 
 // A transaction holds the journal lock through the schema change and its receipt.
 export async function applyMigrations(database: PGlite, folder: string): Promise<void> {
-  const changes = await migrations(folder);
+  const changes = await loadMigrations(folder);
   await database.transaction(async (transaction) => {
     await transaction.exec(
       'CREATE TABLE IF NOT EXISTS "embedded_migrations" ("name" TEXT PRIMARY KEY, "checksum" TEXT NOT NULL)',

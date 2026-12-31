@@ -1,14 +1,17 @@
 // Runs before the application: brings the database up to date and fills the training one.
-import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
-
 import { PrismaPGlite } from "pglite-prisma-adapter";
 
 import { PrismaClient } from "../../generated/client.ts";
 import { readSettings, type Settings } from "../settings.ts";
 import { refreshCatalog } from "../store/catalog-seed.ts";
 import { checkMode, connect } from "../store/database.ts";
-import { applyMigrations, openEmbedded } from "../store/embedded.ts";
+import {
+  type AppliedPrismaMigration,
+  applyMigrations,
+  isPrismaHistoryValid,
+  loadMigrations,
+  openEmbedded,
+} from "../store/embedded.ts";
 import { fillDemo } from "../training/hr.ts";
 import { prepareWork } from "./work.ts";
 
@@ -21,13 +24,12 @@ interface Prepared {
 
 async function verified(client: PrismaClient): Promise<Prepared> {
   try {
-    const sql = await readFile(`${MIGRATIONS}0001_init/migration.sql`);
-    const digest = createHash("sha256").update(sql).digest("hex");
-    const rows = await client.$queryRaw<{ valid: boolean }[]>`
-        SELECT count(*) = 1 AND bool_and(migration_name = '0001_init'
-          AND checksum = ${digest} AND finished_at IS NOT NULL AND rolled_back_at IS NULL) AS valid
-        FROM "_prisma_migrations"`;
-    if (!rows[0]?.valid) throw new Error("Incompatible database migration");
+    const expected = await loadMigrations(MIGRATIONS);
+    const rows = await client.$queryRaw<AppliedPrismaMigration[]>`
+        SELECT "migration_name", "checksum", "finished_at", "rolled_back_at"
+        FROM "_prisma_migrations"
+        ORDER BY "migration_name"`;
+    if (!isPrismaHistoryValid(rows, expected)) throw new Error("Incompatible database migration");
     return { client, close: () => client.$disconnect() };
   } catch (error) {
     await client.$disconnect();
