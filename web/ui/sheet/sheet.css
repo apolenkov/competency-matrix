@@ -223,7 +223,7 @@ html {
   position: absolute;
   inset: -0.25rem -0.1875rem;
 }
-.k:hover:not(:disabled) {
+.k:where(:hover:not(:disabled)) {
   background: var(--hover);
   box-shadow: inset 0 0 0 1px var(--pri);
 }
@@ -857,5 +857,17 @@ html {
   }
   .row {
     scroll-margin: 0;
+  }
+}
+
+/* Forced colors remove the inset shadows. Keep selection independent of the focus outline. */
+@media (forced-colors: active) {
+  .k,
+  .lv {
+    border: 1px solid ButtonText;
+  }
+  .k[aria-checked="true"],
+  .lv[aria-pressed="true"] b {
+    text-decoration: underline;
   }
 }

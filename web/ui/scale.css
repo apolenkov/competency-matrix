@@ -47,3 +47,11 @@
   background: var(--off);
   color: var(--mute);
 }
+@media (forced-colors: active) {
+  .mark {
+    border: 1px solid ButtonText;
+  }
+  .mark:has(:checked) {
+    text-decoration: underline;
+  }
+}
