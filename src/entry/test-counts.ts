@@ -54,3 +54,27 @@ export function isVerified(counts: Counts, minimum: number): boolean {
     counts.skipped + counts.todo + counts.failed === 0
   );
 }
+
+const LOCAL = 325;
+const EXTERNAL = 322;
+
+export function browserMinimum(environment: NodeJS.ProcessEnv): number {
+  const base = environment.MATRIX_URL === undefined ? LOCAL : EXTERNAL;
+  return environment.TRAINING_PASSWORD === undefined ? base : base + 2;
+}
+
+export function withoutShard(options: readonly string[]): string[] {
+  return options.filter(
+    (option, index) =>
+      option !== "--shard" && !option.startsWith("--shard=") && options[index - 1] !== "--shard",
+  );
+}
+
+export function shardMinimum(full: number, selected: number, minimum: number): number {
+  if (full < minimum || selected < 1 || selected > full) {
+    throw new Error(
+      `Invalid Playwright list: ${String(selected)} of ${String(full)}, minimum=${String(minimum)}`,
+    );
+  }
+  return selected;
+}

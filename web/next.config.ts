@@ -31,8 +31,18 @@ const config: NextConfig = {
   // PGlite loads its WebAssembly files next to its own code, so it must not be bundled.
   serverExternalPackages: ["@electric-sql/pglite", "pglite-prisma-adapter"],
   poweredByHeader: false,
-  // The address of this page carries a one-time token: no other site may learn where the person came from.
   headers: () => [
+    {
+      source: "/:path*",
+      headers: [
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      ],
+    },
+    // Next applies the last matching value. Keep the one-time link private even on this site.
     {
       source: NEW_PASSWORD_PAGE,
       headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
