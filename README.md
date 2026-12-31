@@ -34,6 +34,6 @@ Choose unused output paths. Existing workbooks and form folders are protected.
 In the library example, ratings of 3, 0 and 3 with weights of 250, 500 and 250 give **500 out of 1,000**.
 
 Report bugs in the repository’s **Issues** tab with steps and fictional data only.
-See [contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md).
+See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [code of conduct](CODE_OF_CONDUCT.md).
 
 [MIT license](LICENSE) · [Dependency licenses](THIRD_PARTY_NOTICES.md)

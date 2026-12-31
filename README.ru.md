@@ -31,6 +31,6 @@ pnpm build:forms --input exports/matrix.xlsx --output exports/forms
 В примере библиотеки оценки 3, 0 и 3 при весах 250, 500 и 250 дают **500 из 1000**.
 
 Об ошибках пишите во вкладке **Issues** репозитория. Приложите шаги для повторения с вымышленными данными.
-См. [участие в проекте](CONTRIBUTING.md) и [сообщения об уязвимостях](SECURITY.md).
+См. [участие в проекте](CONTRIBUTING.md), [сообщения об уязвимостях](SECURITY.md) и [кодекс поведения](CODE_OF_CONDUCT.md).
 
 [Лицензия MIT](LICENSE) · [Лицензии зависимостей](THIRD_PARTY_NOTICES.md)
