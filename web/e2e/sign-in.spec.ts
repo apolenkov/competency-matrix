@@ -386,7 +386,8 @@ test("a tech lead who opened a page of the administrator lands on their team", a
   await expect(page.getByText("только администратору")).toHaveCount(0);
 });
 
-test("an outside address in the link leads nowhere outside", async ({ page, baseURL = "" }) => {
+test("an outside address in the link leads nowhere outside", async ({ page, baseURL }) => {
+  if (baseURL === undefined) throw new Error("Missing Playwright baseURL");
   await fromOwnAddress(page);
   for (const from of [
     "//evil.example.test",

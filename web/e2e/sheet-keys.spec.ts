@@ -376,13 +376,14 @@ for (const isFolded of [false, true]) {
     page,
   }) => {
     await openCanvas(page);
+    const first = page.locator(".sk1:not(.done):not(.opt):has(.k:enabled)").first();
+    const id = await first.getAttribute("id");
+    expect(id).toBeTruthy();
     if (isFolded) {
       const topic = page.locator("section[data-topic]").first();
       await topic.locator(".sk1 .k:enabled").last().focus();
       await topic.locator(".fold").click();
     }
-    const first = page.locator(".sk1:not(.done):has(.k:enabled)").first();
-    const id = await first.getAttribute("id");
     await page.getByRole("button", { name: /^К пустому/u }).click();
     await expect(page.locator(".sk1:focus-within")).toHaveAttribute("id", String(id));
   });
@@ -457,3 +458,17 @@ for (const position of ["blank", "last"]) {
     await expect(details).toBeVisible();
   });
 }
+
+test("forced colors keep the selected rating distinct when focus moves", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await openCanvas(page);
+  const index = await blankRun(page, 1);
+  const selected = button(page, index, 0);
+  await selected.click();
+  await page.keyboard.press("ArrowRight");
+  const next = button(page, index, 1);
+  await expect(next).toBeFocused();
+  await expect(selected).toBeChecked();
+  await expect(selected).toHaveCSS("text-decoration-line", "underline");
+  await expect(next).toHaveCSS("text-decoration-line", "none");
+});

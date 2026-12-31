@@ -11,7 +11,7 @@ Sample catalog ─┬─ Browser → self-assessment → review → history
 
 ## Run locally
 
-Clone with Git. Install Node.js 26 and pnpm 12.10.1. Git hooks for contributors also require Gitleaks. From the project root run
+Clone with Git. Install Node.js 26.15.1 and pnpm 12.10.1. Git hooks for contributors also require Gitleaks 8.30.1. From the project root run
 
 ```sh
 pnpm install --frozen-lockfile
@@ -34,6 +34,6 @@ Choose unused output paths. Existing workbooks and form folders are protected.
 In the library example, ratings of 3, 0 and 3 with weights of 250, 500 and 250 give **500 out of 1,000**.
 
 Report bugs in the repository’s **Issues** tab with steps and fictional data only.
-See [contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md).
+See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [code of conduct](CODE_OF_CONDUCT.md).
 
 [MIT license](LICENSE) · [Dependency licenses](THIRD_PARTY_NOTICES.md)

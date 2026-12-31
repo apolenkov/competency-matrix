@@ -34,8 +34,11 @@ test("the administrator changes the points of a skill and the role still holds 1
   await page.reload();
   await topic.click();
   await expect(points).toHaveValue("100");
+  const restored = page.waitForResponse(/setPoints/u);
   await points.fill("200");
   await points.press("Enter");
+  const reply = await restored;
+  expect(reply.ok()).toBe(true);
   await expect(topic.locator(".rl-tpnum")).toHaveText(before ?? "");
 });
 

@@ -147,6 +147,35 @@ for (const { name, width, text } of SCREENS) {
   });
 }
 
+const NBSP = "\u{A0}";
+// Fixed sample expectations for the top role on library.json.
+const TOP_ROLE = {
+  name: "Библиограф",
+  percent: `83,33${NBSP}%`,
+  leaders: [
+    {
+      title: "Больше всего дали",
+      rows: [
+        { name: "Borrow a book at the desk", share: `50,00${NBSP}%` },
+        { name: "Find a book on the shelf", share: `33,33${NBSP}%` },
+      ],
+    },
+    {
+      title: "Больше всего не хватает",
+      rows: [{ name: "Find a book on the shelf", share: `16,67${NBSP}%` }],
+    },
+  ],
+} as const;
+
+async function expectTopRoleLeaders(page: Page): Promise<void> {
+  for (const { title, rows } of TOP_ROLE.leaders) {
+    const items = page.locator(".rr-leaders > div", { hasText: title }).locator("li");
+    await expect(items).toHaveCount(rows.length);
+    await expect(items.locator("span")).toHaveText(rows.map(({ name }) => name));
+    await expect(items.locator("b")).toHaveText(rows.map(({ share }) => share));
+  }
+}
+
 test("every role is closed at first, then one is open at a time, from the keyboard too", async ({
   page,
 }) => {
@@ -157,11 +186,9 @@ test("every role is closed at first, then one is open at a time, from the keyboa
   await expect(opened).toHaveCount(0);
   await roles.first().click();
   await expect(roles.first()).toHaveAttribute("aria-expanded", "true");
-  await expect(roles.first()).toContainText(/\d+,\d{2}\s%/u);
-  for (const title of ["Больше всего дали", "Больше всего не хватает"]) {
-    const list = page.locator(".rr-leaders > div", { hasText: title });
-    await expect(list.locator("li")).toHaveCount(3);
-  }
+  await expect(roles.first()).toContainText(TOP_ROLE.name);
+  await expect(roles.first()).toContainText(TOP_ROLE.percent);
+  await expectTopRoleLeaders(page);
   await expect(page.locator(".rr-topic summary").first()).toContainText(/\d из \d+,\d{2}\s%/u);
   await roles.nth(1).focus();
   await page.keyboard.press("Enter");

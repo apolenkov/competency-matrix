@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { browserCounts, isVerified, unitCounts } from "./test-counts.ts";
+import { browserCounts, browserMinimum, isVerified, unitCounts } from "./test-counts.ts";
 
 const TAP = "# tests 3\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n";
 
@@ -62,5 +62,47 @@ test("the command entry point rejects an actual Node skip and too-small green su
     assert.equal(run(green, "1").status, 0);
   } finally {
     rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("browser floors follow the projects and provider enabled in Playwright", () => {
+  const external = { MATRIX_URL: "https://example.test" };
+  const provider = { TRAINING_PASSWORD: "" };
+  assert.equal(browserMinimum({}), 325);
+  assert.equal(browserMinimum(provider), 327);
+  assert.equal(browserMinimum(external), 322);
+  assert.equal(browserMinimum({ ...external, ...provider }), 324);
+});
+
+const RUNNER = `
+const { writeFileSync } = require("node:fs");
+const listed = process.argv.includes("--list");
+const shard = process.argv.some(arg => arg.startsWith("--shard"));
+const size = Number(listed ? (shard ? 17 : process.env.FULL) : process.env.RAN);
+const stats = { expected: listed ? 0 : size, skipped: listed ? size : 0, unexpected: 0, flaky: 0 };
+writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, JSON.stringify({ stats }));
+`;
+
+test("unequal shards require both a full inventory and exactly the selected tests", () => {
+  const cwd = mkdtempSync(path.join(tmpdir(), "browser-gate-"));
+  try {
+    const runner = path.join(cwd, "node_modules/@playwright/test/cli.js");
+    mkdirSync(path.dirname(runner), { recursive: true });
+    writeFileSync(runner, RUNNER);
+    const gate = path.join(import.meta.dirname, "test-gate.ts");
+    const run = (full: string, ran: string, ...options: string[]) =>
+      spawnSync(process.execPath, [gate, "browser", ...options], {
+        cwd,
+        env: { FULL: full, RAN: ran },
+        encoding: "utf8",
+      });
+    const green = run("325", "17", "--shard=2/3");
+    assert.equal(green.status, 0, green.stderr);
+    assert.equal(run("324", "17", "--shard", "2/3").status, 1);
+    assert.equal(run("325", "16", "--shard=2/3").status, 1);
+    assert.equal(run("325", "18", "--shard=2/3").status, 1);
+    assert.equal(run("325", "17").status, 1);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
   }
 });
