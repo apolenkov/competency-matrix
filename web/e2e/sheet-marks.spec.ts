@@ -7,7 +7,8 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { fillHead, openAllTopics, openRating, ready, signInAs } from "./steps.fixtures.ts";
 
 const OWN = "Денис Полянский";
-const CHECKED = "Ольга Ключева";
+// The earlier rating scenarios submit the other trainee; this sheet remains editable.
+const CHECKED = OWN;
 
 /**
 A topic nobody has answered yet, with room for one row by hand and more around it.

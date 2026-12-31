@@ -295,9 +295,16 @@ test("mass refusal restores focus to opener or yields priority to confirmation",
   await openRateSheet(page, { width: 1440, height: 900 });
   // Keep shared E2E database clean while exercising offline local state.
   await page.context().setOffline(true);
+  // Earlier scenarios may have filled the sheet; establish the empty case locally.
+  const clear = page.getByRole("button", { name: "Очистить всё" });
+  if (await clear.isVisible()) {
+    await clear.click();
+    await page.getByRole("button", { name: "Очистить", exact: true }).click();
+  }
 
   // Without existing answers on the topic: focus returns straight to the opener button.
   const products = page.locator('section[data-topic="Продукты"]');
+  await expect(products.locator(".sk1.done, .sk1.sent")).toHaveCount(0);
   const productsRefuse = products.locator(".hd .no");
   await productsRefuse.click();
   const dialog = page.getByRole("dialog", { name: "Не могу оценить" });
@@ -306,11 +313,14 @@ test("mass refusal restores focus to opener or yields priority to confirmation",
   await field.fill("не пересекались");
   await dialog.getByRole("button", { name: /^Не могу оценить · /u }).click();
   await expect(dialog).toHaveCount(0);
+  await expect(products.locator(".cfm")).toHaveCount(0);
   await expect(productsRefuse).toBeFocused();
 
   // With an existing answer on the topic: confirmation line opens and owns focus, then Escape returns to opener.
   const library = page.locator('section[data-topic="Library"]');
-  await library.locator(".sk1").first().getByRole("radio").nth(1).click();
+  const mark = library.locator(".sk1").first().getByRole("radio").nth(1);
+  await mark.click();
+  await expect(mark).toBeChecked();
   const libraryRefuse = library.locator(".hd .no");
   await libraryRefuse.click();
   await expect(field).toBeFocused();

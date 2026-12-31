@@ -57,6 +57,10 @@
 
 /* A container query in rem also responds to enlarged text, not just the viewport. */
 @container own-card (max-width: 28rem) {
+  .sk .own-card-position {
+    min-block-size: 2lh;
+  }
+
   .own-card-fact {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.2rem;
@@ -70,6 +74,7 @@
     font-size: 1.25rem;
   }
 
+  .sk .own-card-name,
   .sk .own-card-fact:first-child .own-card-value {
     min-block-size: 2lh;
   }

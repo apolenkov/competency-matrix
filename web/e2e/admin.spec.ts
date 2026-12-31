@@ -165,7 +165,7 @@ test("the analysis opens nobody until a person is chosen", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Анализ");
   await expect(page.getByRole("navigation", { name: "Люди" })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Открыть анализ: /u })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: new RegExp(`^${EMPLOYEE}, `, "u") })).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(`^${EMPLOYEE}, `, "u") })).toBeVisible();
   await expect(page.getByRole("region", { name: /^Анализ: /u })).toHaveCount(0);
   await expect(page.getByText("Просмотр записан в журнал")).toHaveCount(0);
   await page.goto("/admin/analysis?review=unknown-review");
@@ -175,7 +175,7 @@ test("the analysis opens nobody until a person is chosen", async ({ page }) => {
   await page.goto("/admin/analysis");
   // A phone with nobody chosen shows the list itself: there is no picker any more.
   await expect(page.getByRole("navigation", { name: "Люди" })).toBeVisible();
-  await expect(page.getByRole("button", { name: new RegExp(`^${EMPLOYEE}, `, "u") })).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(`^${EMPLOYEE}, `, "u") })).toBeVisible();
 });
 
 test("the filter and the search live through a person and die on a fresh entry from people", async ({
