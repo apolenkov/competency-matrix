@@ -1,0 +1,5 @@
+environment: test
+app:
+  mode: training
+networkPolicy:
+  enabled: true

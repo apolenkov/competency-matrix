@@ -6,6 +6,7 @@ test("pages block framing and the password page sends no referrer", async ({ req
   for (const [path, status] of [
     ["/sign-in", 200],
     ["/api/ready", 204],
+    ["/api/live", 204],
     [NEW_PASSWORD_PAGE, 200],
   ] as const) {
     const response = await request.get(path, { maxRedirects: 0 });

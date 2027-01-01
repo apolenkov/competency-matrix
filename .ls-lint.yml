@@ -1,7 +1,7 @@
 # Names of this repository; the shared part is standards/ls-lint.yml.
 ls:
   web/prisma/migrations:
-    .dir: regex:migrations | regex:0001_init
+    .dir: regex:migrations | regex:[0-9]{4}_[a-z0-9]+(_[a-z0-9]+)*
 
 ignore:
   # Local output of the builds and of the tests.

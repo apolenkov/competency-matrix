@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { applyMigrations, hasOnlyKnownMigrations, openEmbedded } from "./embedded.ts";
@@ -13,10 +13,22 @@ test("the baseline applies once, enforces live keys and detects a changed receip
   await applyMigrations(database, folder.pathname);
   await database.exec(`INSERT INTO "Period" (id,code,catalog) VALUES ('one', 202601, '{}')`);
   await applyMigrations(database, folder.pathname);
-  const sql = await readFile(new URL("0001_init/migration.sql", folder));
-  const checksum = createHash("sha256").update(sql).digest("hex");
-  const { rows } = await database.query("SELECT * FROM embedded_migrations");
-  assert.deepEqual(rows, [{ name: "0001_init", checksum }]);
+  const entries = await readdir(folder, { withFileTypes: true });
+  const names = entries
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => name)
+    .toSorted((a, b) => a.localeCompare(b));
+  assert.equal(names[0], "0001_init");
+  const expected = await Promise.all(
+    names.map(async (name, index) => {
+      assert.match(name, /^[0-9]{4}_[a-z0-9]+(?:_[a-z0-9]+)*$/u);
+      assert.equal(name.slice(0, 4), String(index + 1).padStart(4, "0"));
+      const sql = await readFile(new URL(`${name}/migration.sql`, folder));
+      return { name, checksum: createHash("sha256").update(sql).digest("hex") };
+    }),
+  );
+  const { rows } = await database.query("SELECT * FROM embedded_migrations ORDER BY name");
+  assert.deepEqual(rows, expected);
   await assert.rejects(
     database.exec(`INSERT INTO "Period" (id,code,catalog) VALUES ('two', 202602, '{}')`),
     /Period_one_open/u,
