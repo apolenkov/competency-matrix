@@ -1,12 +1,32 @@
 // Git supplies one proposed update per line to the pre-push hook.
 import { execFileSync } from "node:child_process";
-import { lstatSync } from "node:fs";
+import { existsSync, lstatSync, realpathSync } from "node:fs";
+import path from "node:path";
 
 const OBJECT = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u;
 const ZERO = /^0+$/u;
 const BATCH = 100;
 const EXECUTABLE = 0o100;
 const FIELD_LIMIT = 5;
+const ENVIRONMENT: NodeJS.ProcessEnv = { ...process.env, GIT_NO_REPLACE_OBJECTS: "1" };
+const CONTEXT_OVERRIDES = new Set([
+  "GIT_DIR",
+  "GIT_COMMON_DIR",
+  "GIT_WORK_TREE",
+  "GIT_INDEX_FILE",
+  "GIT_OBJECT_DIRECTORY",
+]);
+const CONTEXT_PATHS = [
+  "rev-parse",
+  "--path-format=absolute",
+  "--show-toplevel",
+  "--git-dir",
+  "--git-common-dir",
+  "--git-path",
+  "index",
+  "--git-path",
+  "objects",
+];
 
 interface Update {
   next: string;
@@ -17,8 +37,51 @@ interface Update {
 export function git(...arguments_: string[]): string {
   return execFileSync("git", arguments_, {
     encoding: "utf8",
+    env: ENVIRONMENT,
     stdio: ["ignore", "pipe", "pipe"],
   }).trimEnd();
+}
+
+function resolvePath(entry: string): string {
+  return existsSync(entry)
+    ? realpathSync(entry)
+    : path.join(realpathSync(path.dirname(entry)), path.basename(entry));
+}
+
+function contextPaths(environment: NodeJS.ProcessEnv): readonly string[] {
+  return execFileSync("git", CONTEXT_PATHS, {
+    encoding: "utf8",
+    env: environment,
+    stdio: ["ignore", "pipe", "pipe"],
+  })
+    .trim()
+    .split("\n")
+    .map((entry) => resolvePath(entry));
+}
+
+function checkContext(): void {
+  const normal = Object.fromEntries(
+    Object.entries(ENVIRONMENT).filter(([name]) => !CONTEXT_OVERRIDES.has(name)),
+  );
+  const effective = contextPaths(ENVIRONMENT);
+  const expected = contextPaths(normal);
+  const [root] = effective;
+  if (
+    !root ||
+    root !== realpathSync(process.cwd()) ||
+    effective.join("\0") !== expected.join("\0")
+  ) {
+    throw new Error("Git context points outside the checked worktree");
+  }
+}
+
+function checkReplaceReferences(): void {
+  if (
+    process.env.GIT_REPLACE_REF_BASE ||
+    git("for-each-ref", "--format=%(refname)", "refs/replace")
+  ) {
+    throw new Error("Git replacement objects are not allowed");
+  }
 }
 
 function update(line: string): Update | undefined {
@@ -69,6 +132,8 @@ function checkBytes(): void {
 }
 
 export function verifyTree(input: string): void {
+  checkReplaceReferences();
+  checkContext();
   const tree = git("rev-parse", "HEAD^{tree}");
   for (const { commit } of updates(input)) {
     if (git("rev-parse", commit + "^{tree}") !== tree) {

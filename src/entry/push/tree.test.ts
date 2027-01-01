@@ -101,3 +101,17 @@ test("a tracked name can contain whitespace and start with a dash", (context) =>
   const input = update(commit());
   assert.equal(check(input).status, 0);
 });
+
+test("replacement refs stop the push check", (context) => {
+  const { git, write, commit, base, check } = repository(context);
+  write("second\n");
+  const next = commit();
+  git("update-ref", `refs/replace/${base}`, next);
+  assert.match(check(update(next)).output, /replacement objects/u);
+});
+
+test("an overridden Git index stops the push check", (context) => {
+  const { cwd, checkEnvironment } = repository(context);
+  const alternate = path.join(cwd, ".git", "alternate-index");
+  assert.match(checkEnvironment({ GIT_INDEX_FILE: alternate }).output, /Git context/u);
+});

@@ -12,10 +12,16 @@ export function update(next: string, previous = ZERO): string {
   return `refs/heads/main ${next} refs/heads/main ${previous}\n`;
 }
 
+interface CheckResult {
+  status: number | null;
+  output: string;
+}
+
 interface Repository {
   base: string;
   cwd: string;
-  check: (input?: string, stage?: string) => { status: number | null; output: string };
+  check: (input?: string, stage?: string) => CheckResult;
+  checkEnvironment: (extra: Readonly<Record<string, string>>) => CheckResult;
   git: (...arguments_: string[]) => string;
   write: (content: string, file?: string) => void;
   commit: (message?: string) => string;
@@ -27,6 +33,29 @@ function makeFolder(context: TestContext): string {
     folder.remove();
   });
   return folder.path;
+}
+
+interface RunOptions {
+  cwd: string;
+  environment: Readonly<Record<string, string | undefined>>;
+  input: string;
+  stage: string;
+}
+
+function runScript({ cwd, environment, input, stage }: RunOptions): CheckResult {
+  const result = spawnSync(process.execPath, [SCRIPT, stage], {
+    cwd,
+    env: environment,
+    input,
+    encoding: "utf8",
+  });
+  return { status: result.status, output: result.stdout + result.stderr };
+}
+
+function initGit(git: (...arguments_: string[]) => string): void {
+  git("init", "--quiet", "--initial-branch=main");
+  git("config", "user.name", "Example");
+  git("config", "user.email", "test@example.invalid");
 }
 
 export function repository(context: TestContext): Repository {
@@ -42,19 +71,17 @@ export function repository(context: TestContext): Repository {
     git("commit", "--quiet", "-m", message);
     return git("rev-parse", "HEAD");
   };
-  git("init", "--quiet", "--initial-branch=main");
-  git("config", "user.name", "Example");
-  git("config", "user.email", "test@example.invalid");
+  initGit(git);
   write("one\n");
   const base = commit();
-  const check = (input = update(base), stage = "before") => {
-    const result = spawnSync(process.execPath, [SCRIPT, stage], {
+  const check = (input = update(base), stage = "before") =>
+    runScript({ cwd, environment, input, stage });
+  const checkEnvironment = (extra: Readonly<Record<string, string>>) =>
+    runScript({
       cwd,
-      env: environment,
-      input,
-      encoding: "utf8",
+      environment: { ...environment, ...extra },
+      input: update(base),
+      stage: "before",
     });
-    return { status: result.status, output: result.stdout + result.stderr };
-  };
-  return { base, check, git, write, commit, cwd };
+  return { base, check, checkEnvironment, git, write, commit, cwd };
 }

@@ -1,20 +1,26 @@
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 
 import { git, updates } from "./tree.ts";
 
 const MAX_BYTES = 33_554_432;
 
 function scan(arguments_: string[], input?: Buffer): void {
-  const check = spawnSync("gitleaks", [...arguments_, "--redact", "--no-banner"], {
-    input,
-    stdio: ["pipe", "ignore", "inherit"],
-    env: {
-      ...process.env,
-      GIT_CONFIG_PARAMETERS: [process.env.GIT_CONFIG_PARAMETERS, "'color.diff=false'"]
-        .filter(Boolean)
-        .join(" "),
+  const check = spawnSync(
+    "gitleaks",
+    [...arguments_, "--redact=100", "--ignore-gitleaks-allow", "--no-banner"],
+    {
+      input,
+      stdio: ["pipe", "ignore", "inherit"],
+      env: {
+        ...process.env,
+        GIT_NO_REPLACE_OBJECTS: "1",
+        GIT_CONFIG_PARAMETERS: [process.env.GIT_CONFIG_PARAMETERS, "'color.diff=false'"]
+          .filter(Boolean)
+          .join(" "),
+      },
     },
-  });
+  );
   if (check.status !== 0) throw new Error("Gitleaks did not pass");
 }
 
@@ -23,6 +29,7 @@ function scanText(arguments_: string[]): Buffer {
   const output = spawnSync("git", arguments_, {
     maxBuffer: MAX_BYTES,
     stdio: ["ignore", "pipe", "ignore"],
+    env: { ...process.env, GIT_NO_REPLACE_OBJECTS: "1" },
   });
   if (output.status !== 0) throw new Error("Could not read outgoing metadata");
   scan(["stdin"], output.stdout);
@@ -51,6 +58,9 @@ export function scanUpdates(input: string): void {
   const version = spawnSync("gitleaks", ["version"], { encoding: "utf8" });
   if (version.status !== 0 || version.stdout.trim() !== "8.30.1") {
     throw new Error("Use Gitleaks 8.30.1");
+  }
+  if (existsSync(".gitleaksignore")) {
+    throw new Error("Gitleaks did not pass: .gitleaksignore is not allowed");
   }
   const ranges = new Set<string>();
   for (const { next, commit, previous } of updates(input)) {
