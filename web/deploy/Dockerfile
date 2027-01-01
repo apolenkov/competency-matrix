@@ -1,6 +1,7 @@
 # The build context is the root of the repository: the application takes the calculation from src/ and data/.
 FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder
-RUN npm install --global pnpm@12.10.1
+# Node 26 does not ship Corepack; version is verified against package.json packageManager.
+RUN npm install --global --no-audit --no-fund pnpm@12.10.1
 WORKDIR /app
 ENV CI=true NEXT_TELEMETRY_DISABLED=1 NEXT_STANDALONE=true
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
