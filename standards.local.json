@@ -2,6 +2,7 @@
   "profile": "toolset",
   "folders": {
     "data": "The competency catalogue: skills, role weights and grade thresholds.",
+    "deploy": "The Helm chart and deployment instructions for the web application.",
     "web": "The web assessment: a Next.js application with its database, screens and browser scenarios."
   },
   "tsconfig": {

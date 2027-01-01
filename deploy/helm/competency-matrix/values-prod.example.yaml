@@ -1,0 +1,16 @@
+environment: prod
+image:
+  tag: ""
+  # Owner supplies the immutable app digest verified in test.
+  digest: ""
+migrateImage:
+  tag: ""
+  # Owner supplies the immutable migrate digest for the same revision.
+  digest: ""
+app:
+  mode: work
+  # Required HTTPS address of the working instance.
+  url: ""
+  existingSecret: competency-matrix-prod
+networkPolicy:
+  enabled: true

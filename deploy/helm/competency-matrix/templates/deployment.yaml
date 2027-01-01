@@ -1,0 +1,79 @@
+{{- $environment := .Values.environment -}}
+{{- if not (has $environment (list "test" "prod")) -}}
+  {{- fail "environment must be test or prod" -}}
+{{- end -}}
+{{- if not (has .Values.app.mode (list "training" "work")) -}}
+  {{- fail "app.mode must be training or work" -}}
+{{- end -}}
+{{- if and (eq $environment "prod") (ne .Values.app.mode "work") -}}
+  {{- fail "production requires app.mode=work" -}}
+{{- end -}}
+{{- $address := required "set app.url" .Values.app.url -}}
+{{- if and (eq $environment "prod") (not (hasPrefix "https://" $address)) -}}
+  {{- fail "production requires an HTTPS app.url" -}}
+{{- end -}}
+{{- if and .Values.ingress.enabled (ne (trimSuffix "/" $address) (printf "https://%s" .Values.ingress.host)) -}}
+  {{- fail "app.url must match the HTTPS ingress host" -}}
+{{- end -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name | quote }}
+  labels:
+    {{- include "competency-matrix.labels" . | nindent 4 }}
+spec:
+  # One replica and no overlapping old/new pods while the migrate stage runs.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "competency-matrix.labels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "competency-matrix.labels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "competency-matrix.podSecurity" . | nindent 8 }}
+      initContainers:
+        - name: migrate
+          image: {{ include "competency-matrix.image" (dict "image" .Values.migrateImage "name" "migrateImage" "environment" $environment) | quote }}
+          # Do not override the migrate image command: it checks mode, migrates, then prepares.
+          securityContext:
+            {{- include "competency-matrix.containerSecurity" . | nindent 12 }}
+          env:
+            {{- include "competency-matrix.environment" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.migrationResources | nindent 12 }}
+      containers:
+        - name: app
+          image: {{ include "competency-matrix.image" (dict "image" .Values.image "name" "image" "environment" $environment) | quote }}
+          securityContext:
+            {{- include "competency-matrix.containerSecurity" . | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 3514
+          env:
+            {{- include "competency-matrix.environment" . | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: /api/live
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /api/live
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /api/ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

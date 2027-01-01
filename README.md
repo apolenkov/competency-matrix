@@ -22,6 +22,10 @@ Open [the demo](http://localhost:3514). Under **Учебный вход**, choos
 
 Use an empty database. To use your own catalog, set `CATALOG_DATA_DIR` to an absolute path outside the project with the same layout as `data/`. Existing installations keep their catalog.
 
+## Deploying on Kubernetes
+
+See the [Helm chart and deployment instructions](deploy/helm/competency-matrix/README.md) for external PostgreSQL, separate migration and application images, and the readiness checks.
+
 ## Excel without a server
 
 ```sh

@@ -1,0 +1,64 @@
+environment: test
+image:
+  repository: ghcr.io/apolenkov/competency-matrix
+  # Rendering example only: supply the actual built app image tag or digest.
+  tag: "1473218df042281bbacdeef3b391613d413a1ae9"
+  digest: ""
+migrateImage:
+  repository: ghcr.io/apolenkov/competency-matrix-migrate
+  # The separately built migrate target from the same source revision.
+  tag: "1473218df042281bbacdeef3b391613d413a1ae9"
+  digest: ""
+
+app:
+  mode: training
+  url: http://localhost:3514
+  trustedProxies: 0
+  existingSecret: competency-matrix-test
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  tlsSecretName: ""
+
+networkPolicy:
+  enabled: true
+  ingressNamespace: ingress-nginx
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 1024Mi
+
+migrationResources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 1024Mi
+
+backup:
+  enabled: false
+  size: 5Gi
+  storageClassName: ""
+  schedule: "0 2 * * *"
+  # Supply a pinned PostgreSQL client image compatible with the external server.
+  image:
+    repository: postgres
+    digest: ""
+  # Operator-provided ConfigMap containing web/deploy/backup.sh.
+  scriptConfigMap: ""
+  # Separate PostgreSQL client credentials for the backup job.
+  existingSecret: ""
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi

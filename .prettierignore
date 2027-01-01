@@ -9,3 +9,5 @@ web/next-env.d.ts
 pnpm-lock.yaml
 # The copy of the shared standard is pinned by its hash.
 standards/
+# Helm Go templates are checked after rendering; they are not YAML source.
+deploy/helm/competency-matrix/templates/
