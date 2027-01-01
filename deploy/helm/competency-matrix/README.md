@@ -38,21 +38,23 @@ the production manifest. An empty production digest is deliberately rejected.
 ## Environment contract
 
 The application reads its settings from the environment only, and an empty
-value counts as absent. The chart passes the `app.*` values and the Secret keys
-below into both containers.
+value counts as absent. In Kubernetes, the chart passes `app.*` values and the
+Secret keys below into both containers; it always requires `DATABASE_URL` and
+`app.url` (`APP_URL`) in both `test` and `prod`, and does not pass
+`CATALOG_DATA_DIR` or `TRAINING_DATA_DIR`.
 
-| Variable            | training | work     | Default and rules                                                       |
-| ------------------- | -------- | -------- | ----------------------------------------------------------------------- |
-| `APP_MODE`          | required | required | `training` or `work`; no default on purpose                             |
-| `APP_URL`           | optional | required | `http://localhost:3514`; HTTPS except `localhost` in work and with SAML |
-| `DATABASE_URL`      | optional | required | absent keeps the embedded database from `TRAINING_DATA_DIR`             |
-| `TRUSTED_PROXIES`   | optional | optional | `0`; own proxies whose `X-Forwarded-For` is believed                    |
-| `FIRST_ADMIN_EMAIL` | optional | optional | lowercased email; an empty work database also needs it                  |
-| `SAML_ENTRY_POINT`  | optional | optional | the provider address people sign in through                             |
-| `SAML_ISSUER`       | optional | optional | our name at the provider                                                |
-| `SAML_IDP_CERT`     | optional | optional | X.509 certificate as PEM or bare Base64                                 |
-| `CATALOG_DATA_DIR`  | optional | optional | folder with the layout of `data/`; the image's own data by default      |
-| `TRAINING_DATA_DIR` | optional | optional | `.artifacts/training-db`; the embedded database folder                  |
+| Variable            | Local training | Helm test / prod | Default and rules                                                        |
+| ------------------- | -------------- | ---------------- | ------------------------------------------------------------------------ |
+| `APP_MODE`          | required       | required         | `training` or `work`; no default on purpose                              |
+| `APP_URL`           | optional       | required         | local default `http://localhost:3514`; HTTPS except `localhost` in work  |
+| `DATABASE_URL`      | optional       | required         | local absence uses `TRAINING_DATA_DIR`; chart requires the Secret key    |
+| `TRUSTED_PROXIES`   | optional       | optional         | `0`; own proxies whose `X-Forwarded-For` is believed                     |
+| `FIRST_ADMIN_EMAIL` | optional       | optional         | lowercased email; an empty work database also needs it                   |
+| `SAML_ENTRY_POINT`  | optional       | optional         | the provider address people sign in through                              |
+| `SAML_ISSUER`       | optional       | optional         | our name at the provider                                                 |
+| `SAML_IDP_CERT`     | optional       | optional         | X.509 certificate as PEM or bare Base64                                  |
+| `CATALOG_DATA_DIR`  | optional       | not passed       | local only; folder matching `data/` (chart uses the image's `/app/data`) |
+| `TRAINING_DATA_DIR` | optional       | not passed       | local only; default `.artifacts/training-db` (embedded database folder)  |
 
 The three SAML keys go together: only some of them stops the start, and a value
 that does not parse as an X.509 certificate is a start error, not a sign-in
@@ -74,13 +76,17 @@ docker push registry.example.com/matrix-migrate:REV
 docker push registry.example.com/matrix-app:REV
 ```
 
-Write both published `@sha256:` digests into `image.digest` and
-`migrateImage.digest` of the copied values file, then render and deploy:
+Write both published repositories and digests into the external file referenced
+by `PROD_VALUES`: set `image.repository` and `migrateImage.repository` to the
+published image paths, and set `image.digest` and `migrateImage.digest` to
+`sha256:<64 hex>` **without** a leading `@` (the chart template joins
+`repository` and `digest` with `@`). From the repository root, render and
+deploy with the explicit chart path:
 
 ```sh
-helm lint . -f values-prod.yaml
-helm template matrix-prod . -f values-prod.yaml
-helm upgrade --install matrix-prod . -f values-prod.yaml
+helm lint deploy/helm/competency-matrix -f "$PROD_VALUES"
+helm template matrix-prod deploy/helm/competency-matrix -f "$PROD_VALUES"
+helm upgrade --install matrix-prod deploy/helm/competency-matrix -f "$PROD_VALUES"
 ```
 
 The `migrate` init container runs first and in order: `check-mode.ts` refuses a
@@ -133,17 +139,28 @@ The same script works for the operator directly:
   agree; then it swaps the databases atomically and keeps the former one as
   `${PGDATABASE}_before_<UTC>`.
 
-Rolling a release back:
+Rolling a release back (always take and verify a fresh `backup.sh once` dump
+before any work upgrade):
 
-- Compatible migration: return the previous immutable digests of both the `app`
-  and the `migrate` image in the values file (or run
-  `helm rollback matrix-prod <revision>`), then repeat the `/api/live` and
+`prepare.ts` (`isPrismaHistoryValid` in `web/server/store/embedded.ts`) requires
+an exact match of migration count, order, names, and sha256 checksums in
+`_prisma_migrations`, so an older image will not start against a database that
+has already received an additional migration.
+
+- Identical migration history (no migrations added or changed): restore the
+  previous `image.digest` and `migrateImage.digest` (`sha256:<64 hex>`, without
+  `@`) in `"$PROD_VALUES"` and apply them with
+  `helm upgrade matrix-prod deploy/helm/competency-matrix -f "$PROD_VALUES"` (or
+  run `helm rollback matrix-prod <revision>`), then repeat the `/api/live` and
   `/api/ready` smoke checks.
-- Incompatible migration: stop the application first
-  (`kubectl scale deployment matrix-prod --replicas=0`). Because
-  `backup.sh restore` refuses a dump whose `_prisma_migrations` fingerprint
-  differs from the live database, restore the matching pre-migration dump into
+- Migration was applied (the `_prisma_migrations` history changed): stop the
+  application first (`kubectl scale deployment matrix-prod --replicas=0`).
+  Because `backup.sh restore` refuses a dump whose `_prisma_migrations`
+  fingerprint differs from the live database, restore the pre-upgrade dump into
   a fresh database with `pg_restore --no-owner --exit-on-error` (keeping the
-  migrated database under a backup name) and point `DATABASE_URL` at it (or
-  rename it into place once verified), return the compatible `app` and
-  `migrate` digests, scale back to one replica, and repeat both smoke checks.
+  migrated database under a backup name). Verify the restored database
+  (`_prisma_migrations` and `Installation.mode`) before reopening writes, switch
+  the database name or `DATABASE_URL` to it, set the compatible `image.digest`
+  and `migrateImage.digest` in `"$PROD_VALUES"`, apply them with
+  `helm upgrade matrix-prod deploy/helm/competency-matrix -f "$PROD_VALUES"`
+  (which also restores `replicas: 1`), and repeat both smoke checks.

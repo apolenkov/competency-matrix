@@ -56,11 +56,21 @@ function hasIntegrity(lock: string, entry: string): boolean {
   );
 }
 
+function assertLockedManager(lock: string, version: string): void {
+  const expected = [
+    "    packageManagerDependencies:",
+    "      pnpm:",
+    `        specifier: ${version}`,
+    `        version: ${version}`,
+  ].join("\n");
+  assert.ok(lock.includes(expected), "the lock packageManagerDependencies must match pnpm");
+}
+
 function assertPnpmPins(dockerfile: string, manifest: string, lock: string): void {
   const declared = /"packageManager": "pnpm@([^"]+)"/u.exec(manifest)?.[1];
   const installed = installedPnpm(dockerfile);
   assert.equal(installed, declared, "the Dockerfile and packageManager must pin one pnpm");
-  assert.match(lock, /^ {4}packageManagerDependencies:$/mu, "the lock must pin the manager");
+  assertLockedManager(lock, installed);
   assert.ok(hasIntegrity(lock, `  pnpm@${installed}:`), "the lock must include pnpm integrity");
 }
 
