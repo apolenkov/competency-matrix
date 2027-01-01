@@ -56,14 +56,22 @@ function hasIntegrity(lock: string, entry: string): boolean {
   );
 }
 
-function assertLockedManager(lock: string, version: string): void {
-  const expected = [
+function lockedManagerLines(specifier: string, version = specifier): string[] {
+  return [
     "    packageManagerDependencies:",
     "      pnpm:",
-    `        specifier: ${version}`,
+    `        specifier: ${specifier}`,
     `        version: ${version}`,
-  ].join("\n");
-  assert.ok(lock.includes(expected), "the lock packageManagerDependencies must match pnpm");
+  ];
+}
+
+function assertLockedManager(lock: string, version: string): void {
+  const expected = lockedManagerLines(version).join("\n");
+  const at = lock.indexOf(expected);
+  const hasWholeLines =
+    (at === 0 || lock[at - 1] === "\n") &&
+    (at + expected.length === lock.length || lock[at + expected.length] === "\n");
+  assert.ok(hasWholeLines, "the lock packageManagerDependencies must match pnpm");
 }
 
 function assertPnpmPins(dockerfile: string, manifest: string, lock: string): void {
@@ -78,4 +86,12 @@ test("Dockerfile pins Node and pnpm to repository manifests", () => {
   const dockerfile = textOf("Dockerfile");
   assertNodePins(dockerfile, textOf("../../.nvmrc").trim());
   assertPnpmPins(dockerfile, textOf("../../package.json"), textOf("../../pnpm-lock.yaml"));
+});
+
+test("the lock must not match a pnpm version longer than the pinned one", () => {
+  const specifier = "12.10.1";
+  const lock = lockedManagerLines(specifier, "12.10.10").join("\n");
+  assert.throws(() => {
+    assertLockedManager(lock, specifier);
+  }, /packageManagerDependencies/);
 });
